@@ -70,7 +70,9 @@ Item {
         anchors.fill: surface
         visible: false
         hideSource: false
-        live: false
+        // live, the page is taken again as it scrolls, so the frost follows
+        // it; off, the frame it was drawn with holds still, which is cheaper
+        live: Settings.playerBarLiveBlur
         sourceItem: root.frosted ? root.backdropSource : null
         sourceRect: root.frosted
                     ? Qt.rect(root.mapToItem(root.backdropSource, 0, 0).x,

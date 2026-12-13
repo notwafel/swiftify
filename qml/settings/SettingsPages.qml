@@ -614,8 +614,16 @@ Item {
                     value: Settings.playerBarBlur
                     onMoved: (value) => Settings.playerBarBlur = value
                 }
+                ConfigSwitch {
+                    text: qsTr("Follow the page while it scrolls")
+                    checked: Settings.playerBarLiveBlur
+                    onToggledTo: (checked) => Settings.playerBarLiveBlur = checked
+                }
                 NoteText {
                     text: qsTr("the bar blurs the page under it, and its opacity is how much of it shows through")
+                }
+                NoteText {
+                    text: qsTr("following the page keeps the blur in step with it, at a cost; off holds the frame it was drawn with")
                 }
             }
 

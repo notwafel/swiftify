@@ -177,6 +177,7 @@ void Settings::load()
         m_playerBarOpacity = std::clamp(raw, 0.2, 1.0);
         const double blur = stored<double>(m_store, "playerBarBlur", m_playerBarBlur);
         m_playerBarBlur = std::clamp(blur, 0.0, 64.0);
+        m_playerBarLiveBlur = stored<bool>(m_store, "playerBarLiveBlur", m_playerBarLiveBlur);
     }
     {
         const QString raw = stored<QString>(m_store, "immersivePlayerPanel", m_immersivePlayerPanel);
@@ -570,6 +571,16 @@ void Settings::setPlayerBarBlur(double raw)
     m_playerBarBlur = value;
     m_store.setValue(QStringLiteral("playerBarBlur"), value);
     emit playerBarBlurChanged();
+}
+
+void Settings::setPlayerBarLiveBlur(bool value)
+{
+    if (m_playerBarLiveBlur == value) {
+        return;
+    }
+    m_playerBarLiveBlur = value;
+    m_store.setValue(QStringLiteral("playerBarLiveBlur"), value);
+    emit playerBarLiveBlurChanged();
 }
 
 void Settings::setNoShapes(bool value)

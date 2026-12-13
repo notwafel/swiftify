@@ -685,5 +685,7 @@
   "no keyring was reachable, so the logins are kept in a file of your own instead": "связка ключей недоступна, поэтому логины хранятся в вашем файле",
   "(a keyring like gnome-keyring or kwallet makes them encrypted)": "(gnome-keyring или kwallet сделают их зашифрованными)",
   "Opacity": "Непрозрачность",
-  "the bar blurs the page under it, and its opacity is how much of it shows through": "панель размывает страницу под собой, а непрозрачность — сколько её видно сквозь"
+  "the bar blurs the page under it, and its opacity is how much of it shows through": "панель размывает страницу под собой, а непрозрачность — сколько её видно сквозь",
+  "Follow the page while it scrolls": "Следовать за страницей при прокрутке",
+  "following the page keeps the blur in step with it, at a cost; off holds the frame it was drawn with": "следование держит размытие в такт странице, но дороже; выкл — держит кадр, с которым нарисовано"
 }

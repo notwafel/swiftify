@@ -72,6 +72,9 @@ class Settings : public QObject {
     Q_PROPERTY(double playerBarOpacity READ playerBarOpacity WRITE setPlayerBarOpacity NOTIFY playerBarOpacityChanged FINAL)
     /// and how much of what is behind it it blurs, 0 to 64
     Q_PROPERTY(double playerBarBlur READ playerBarBlur WRITE setPlayerBarBlur NOTIFY playerBarBlurChanged FINAL)
+    /// the bar re-takes what is under it as the page scrolls, rather than
+    /// holding the frame it was drawn with
+    Q_PROPERTY(bool playerBarLiveBlur READ playerBarLiveBlur WRITE setPlayerBarLiveBlur NOTIFY playerBarLiveBlurChanged FINAL)
     Q_PROPERTY(QString immersivePlayerPanel READ immersivePlayerPanel WRITE setImmersivePlayerPanel NOTIFY immersivePlayerPanelChanged FINAL)
     Q_PROPERTY(QString sleepTimerFade READ sleepTimerFade WRITE setSleepTimerFade NOTIFY sleepTimerFadeChanged FINAL)
     Q_PROPERTY(bool reduceMotion READ reduceMotion WRITE setReduceMotion NOTIFY reduceMotionChanged FINAL)
@@ -191,6 +194,8 @@ public:
     void setPlayerBarOpacity(double value);
     double playerBarBlur() const { return m_playerBarBlur; }
     void setPlayerBarBlur(double value);
+    bool playerBarLiveBlur() const { return m_playerBarLiveBlur; }
+    void setPlayerBarLiveBlur(bool value);
     void setAllPlaylistsExpanded(bool value);
     QString immersivePlayerPanel() const { return m_immersivePlayerPanel; }
     void setImmersivePlayerPanel(const QString &value);
@@ -281,6 +286,7 @@ signals:
     void sidebarAllPlaylistsChanged();
     void playerBarOpacityChanged();
     void playerBarBlurChanged();
+    void playerBarLiveBlurChanged();
     void immersivePlayerPanelChanged();
     void sleepTimerFadeChanged();
     void reduceMotionChanged();
@@ -336,6 +342,7 @@ private:
     bool m_sidebarAllPlaylists = false;
     double m_playerBarOpacity = 0.72;
     double m_playerBarBlur = 24.0;
+    bool m_playerBarLiveBlur = true;
     QString m_immersivePlayerPanel = QStringLiteral("lyrics");
     QString m_sleepTimerFade = QStringLiteral("finalSeconds");
     bool m_reduceMotion = false;
