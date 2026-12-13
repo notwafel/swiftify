@@ -547,7 +547,11 @@ Item {
             }
         }
 
-        Page {
+        // appearance grew the longest, so it scrolls on its own: one page's
+        // length cannot stretch the column the others share
+        Column {
+            width: pages.width
+            spacing: 24
             visible: root.page === 5
 
             ContentSection {
