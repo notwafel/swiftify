@@ -66,11 +66,9 @@ T.Popup {
     readonly property Item windowItem: parent ? parent.parent : null
 
     T.Overlay.modal: Item {
-        Rectangle {
-            anchors.fill: parent
-            color: root.frosted ? Qt.alpha(Appearance.colors.scrimOverlay, 0.5) : Appearance.colors.scrimOverlay
-        }
-
+        // the window, blurred, in place of the scrim: a scrim dark enough to
+        // hide it left nothing to see blurred. the ground below carries the
+        // dimming instead, a thin wash over the blur
         ShaderEffectSource {
             id: behind
             anchors.fill: parent
@@ -87,15 +85,21 @@ T.Popup {
             visible: root.frosted && root.opened
             source: behind
             blurEnabled: true
-            blur: 0.5
+            // the whole of it: 1 is blurMax points of standard deviation
+            blur: 1.0
             blurMax: 64
-            saturation: 1.1
+            saturation: 1.2
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: root.frosted ? Qt.alpha(Appearance.colors.layer0, 0.35) : Appearance.colors.scrimOverlay
         }
     }
 
     background: Rectangle {
         radius: Appearance.rounding.large + 8
-        color: root.frosted ? Qt.alpha(Appearance.colors.layer0, 0.55) : Appearance.colors.layer0
+        color: root.frosted ? Qt.alpha(Appearance.colors.layer0, 0.72) : Appearance.colors.layer0
         border.width: 1
         border.color: Appearance.colors.layer0Border
     }

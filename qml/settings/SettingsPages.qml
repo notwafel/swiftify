@@ -605,7 +605,7 @@ Item {
                 ConfigSlider {
                     text: qsTr("Blur")
                     from: 0
-                    to: 64
+                    to: 120
                     stepSize: 1
                     value: Settings.playerBarBlur
                     onMoved: (value) => Settings.playerBarBlur = value

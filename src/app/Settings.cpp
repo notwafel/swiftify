@@ -176,7 +176,7 @@ void Settings::load()
         const double raw = stored<double>(m_store, "playerBarOpacity", m_playerBarOpacity);
         m_playerBarOpacity = std::clamp(raw, 0.2, 1.0);
         const double blur = stored<double>(m_store, "playerBarBlur", m_playerBarBlur);
-        m_playerBarBlur = std::clamp(blur, 0.0, 64.0);
+        m_playerBarBlur = std::clamp(blur, 0.0, 120.0);
         m_playerBarLiveBlur = stored<bool>(m_store, "playerBarLiveBlur", m_playerBarLiveBlur);
     }
     {
@@ -564,7 +564,7 @@ void Settings::setPlayerBarOpacity(double raw)
 
 void Settings::setPlayerBarBlur(double raw)
 {
-    const double value = std::clamp(raw, 0.0, 64.0);
+    const double value = std::clamp(raw, 0.0, 120.0);
     if (m_playerBarBlur == value) {
         return;
     }

@@ -88,7 +88,10 @@ Item {
         visible: root.frosted
         source: behind
         blurEnabled: true
-        blur: Settings.playerBarBlur / 64
+        // 1 is blurMax points of standard deviation, and one pass stops
+        // reading as blur near it: past 64 the slider spreads over two
+        blur: Settings.playerBarBlur <= 64 ? Settings.playerBarBlur / 64
+             : Math.sqrt(Settings.playerBarBlur / 64)
         blurMax: 64
         saturation: 1.1
         // the bar's own rounding, cut from the blurred page under it

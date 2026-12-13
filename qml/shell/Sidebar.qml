@@ -83,10 +83,11 @@ Item {
                 selected: root.isSelected(Library.Page.Songs)
                 onClicked: Library.showSavedSongs()
             }
-            // a row that is not shown is not built at all: a Column lays out
-            // every child, shown or not, so visibility alone left its height
+            // a row that is not shown is not built at all, and takes no room:
+            // a Column lays out every child, shown or not
             Loader {
                 width: parent.width
+                height: item ? item.implicitHeight : 0
                 active: Settings.sidebarLocalFiles
                 sourceComponent: NavigationItem {
                 width: parent ? parent.width : 0
@@ -123,8 +124,19 @@ Item {
                 }
             }
 
+            // the drawer is the list: every playlist, in the order the
+            // library holds them, while All Playlists is put away
+            Repeater {
+                model: Settings.sidebarAllPlaylists ? null : Library.playlists
+
+                PlaylistNavItem {
+                    width: list.width
+                }
+            }
+
             Loader {
                 width: parent.width
+                height: item ? item.implicitHeight : 0
                 active: Settings.sidebarAllPlaylists
                 sourceComponent: NavigationItem {
                 width: parent ? parent.width : 0
@@ -192,6 +204,9 @@ Item {
 
             Loader {
                 width: parent.width
+                height: item ? item.implicitHeight : 0
+                // off, every playlist is listed here, so the page they were
+                // all on is not offered: the drawer is the list
                 active: Settings.sidebarAllPlaylists
                 sourceComponent: NavigationItem {
                 width: parent ? parent.width : 0
