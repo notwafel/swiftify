@@ -21,29 +21,28 @@ import QtQuick
 import QtQuick.Effects
 import Swiftify
 
-// the playing cover as the window's background, blurred. the cover is drawn
-// once into a small texture, so the blur costs little at any window size,
-// and a translucent layer in the theme's ground colour keeps the pages
-// readable over it. it fades out to the plain ground when no song plays, or
-// when it is turned off.
+// the window's background while a song plays: the playing cover, drawn as
+// the immersive player draws its own backdrop, so the library and the player
+// look like the same room. it is drawn at a quarter of the window and blurred
+// there, then stretched, so the blur costs little at any size, and it is
+// still: the moving field is the immersive player's alone.
 Item {
     id: root
 
-    /// the cover is in the window and may be drawn
+    /// the window is on screen, so it may be drawn
     property bool shown: true
 
     readonly property url cover: Player.hasSong ? Player.currentSong.artworkUrl : ""
     readonly property bool on: Settings.artworkBackground && root.shown && Player.hasSong
 
-    // the cover is drawn once at a quarter of the window and blurred there,
-    // then stretched: past this much blur the extra pixels resolve nothing
+    // the cover blurred on its own is a flat wash of one colour; a little
+    // more blur and a touch of saturation is what makes it read as a room
     Image {
         id: coverItem
         width: Math.max(1, Math.ceil(root.width / 4))
         height: Math.max(1, Math.ceil(root.height / 4))
         asynchronous: true
         cache: true
-        // the cover is drawn cropped to fill, never letterboxed
         fillMode: Image.PreserveAspectCrop
         source: root.cover
         visible: false
@@ -52,49 +51,39 @@ Item {
     MultiEffect {
         anchors.fill: parent
         source: coverItem
-        // built only while it shows: a still cover costs nothing
         visible: root.on
         blurEnabled: Settings.artworkBackgroundBlur > 0
         blur: Settings.artworkBackgroundBlur / 64
         blurMax: 64
-        saturation: 1.15
+        saturation: 1.3
         brightness: Settings.artworkBackgroundBrightness - 1
     }
 
-    // a layer in the theme's ground colour over the cover, so the pages
-    // stay readable whatever the cover is
+    // the theme's ground, laid over the cover so pages of any theme keep
+    // their contrast. thin enough that the cover still reads as the colour
+    // of the room, and never the only thing between text and cover
     Rectangle {
         anchors.fill: parent
-        color: Qt.alpha(Theme.dark ? "#0b0b0d" : "#f6f4f9",
-                        Theme.dark ? 0.55 : 0.62)
+        color: Qt.alpha(Appearance.colors.layer0, 1 - Settings.artworkBackgroundBrightness * 0.55)
         visible: root.on
     }
 
-    // the cover's own colours: a glow at the edges, strongest in the top
-    // left, and a cool one in the bottom right, where the theme's accent
-    // says nothing about the song
-    ArtworkColors {
-        id: coverColors
-        source: root.cover
-    }
-
+    // the cover's own colours at the edges, as the immersive player pours
+    // them: the top left brighter, the bottom right deeper
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.alpha(coverColors.primary, 0.30) }
-            GradientStop { position: 0.45; color: Qt.alpha(coverColors.primary, 0.0) }
-            GradientStop { position: 1.0; color: Qt.alpha(coverColors.secondary, 0.26) }
+            GradientStop { position: 0.0; color: Qt.alpha(PlayerStyle.primary, 0.18) }
+            GradientStop { position: 0.5; color: Qt.alpha(PlayerStyle.primary, 0.0) }
+            GradientStop { position: 1.0; color: Qt.alpha(PlayerStyle.secondary, 0.16) }
         }
-        visible: root.on && coverColors.ready
+        visible: root.on
     }
 
-    // only drawn while the feature is on and a song plays; the fade is what
-    // moves, so turning it off does not snap the window back to plain
     opacity: root.on ? 1 : 0
-    visible: opacity > 0
 
     Behavior on opacity {
         enabled: !Appearance.performanceMode
-        NumberAnimation { duration: Appearance.duration(320); easing.type: Easing.OutCubic }
+        NumberAnimation { duration: Appearance.duration(420); easing.type: Easing.OutCubic }
     }
 }

@@ -75,6 +75,8 @@ ApplicationWindow {
          : Appearance.colors.layer0
     /// the cover shows behind the pages, so the corners cut through to it
     readonly property bool artworkBackdropShown: Settings.artworkBackground && Player.hasSong
+    /// the cover is the page's own surface: it shows through the sheet
+    readonly property bool glassShown: artworkBackdropShown && Settings.materialGlass
     // shown and hidden by hand: closing hides it to the tray
     visible: true
 
@@ -319,11 +321,10 @@ ApplicationWindow {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 8
             radius: Appearance.rounding.large
-            // the cover shows through the sheet when asked: a page with rows
-            // is a ListView, which clips to its bounding square, not the
-            // sheet's rounding, so its corners are cut by CornerCaps below
-            color: window.artworkBackdropShown && Settings.artworkBackgroundBehindPages
-                   ? Qt.alpha(Appearance.colors.layer1, 0.78) : Appearance.colors.layer1
+            // with the cover behind, the sheet is a pane of glass: a page
+            // with rows is a ListView, which clips to its bounding square and
+            // not the sheet's rounding, so its corners are cut below
+            color: window.glassShown ? Qt.alpha(Appearance.colors.layer1, 0.42) : Appearance.colors.layer1
 
             // the pages fill the sheet: they scroll up under the top bar,
             // which has no background, only its buttons on their shapes
@@ -350,7 +351,7 @@ ApplicationWindow {
                 anchors.fill: parent
                 radius: sheet.radius
                 // square-cornered pages leave their corners to the sheet
-            color: window.artworkBackdropShown && Settings.artworkBackgroundBehindPages ? "transparent" : window.color
+            color: window.glassShown ? "transparent" : window.color
             }
 
             TopBar {
@@ -413,7 +414,7 @@ ApplicationWindow {
                 width: Appearance.sizes.sideSheetWidth
                 height: parent.height
                 radius: Appearance.rounding.large
-                color: Appearance.colors.layer1
+                color: window.glassShown ? Qt.alpha(Appearance.colors.layer1, 0.42) : Appearance.colors.layer1
 
                 LyricsPanel {
                     objectName: "mainLyricsPanel"

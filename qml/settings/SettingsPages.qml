@@ -185,12 +185,6 @@ Item {
                     ]
                     onActivated: (index) => Settings.artworkBackground = index === 1
                 }
-                ConfigSwitch {
-                    text: qsTr("Behind the pages")
-                    visible: Settings.artworkBackground
-                    checked: Settings.artworkBackgroundBehindPages
-                    onToggledTo: (checked) => Settings.artworkBackgroundBehindPages = checked
-                }
                 ConfigSlider {
                     text: qsTr("Blur")
                     visible: Settings.artworkBackground
@@ -238,9 +232,7 @@ Item {
                 }
                 NoteText {
                     text: Settings.artworkBackground
-                        ? (Settings.artworkBackgroundBehindPages
-                           ? qsTr("the playing cover, blurred, showing through the pages")
-                           : qsTr("the playing cover, blurred, around the pages"))
+                        ? qsTr("the playing cover, blurred, behind the library, as the immersive player draws it")
                         : qsTr("turn this off if u want lower cpu cost")
                 }
             }
@@ -601,6 +593,14 @@ Item {
                 }
                 NoteText {
                     text: qsTr("less shapes if you prefer minimalistic look")
+                }
+                ConfigSwitch {
+                    text: qsTr("Glass surfaces")
+                    checked: Settings.materialGlass
+                    onToggledTo: (checked) => Settings.materialGlass = checked
+                }
+                NoteText {
+                    text: qsTr("pages, side sheets and windows let the background through, blurred; off is flat material")
                 }
             }
         }

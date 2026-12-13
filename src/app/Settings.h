@@ -62,8 +62,6 @@ class Settings : public QObject {
     Q_PROPERTY(bool artworkBackground READ artworkBackground WRITE setArtworkBackground NOTIFY artworkBackgroundChanged FINAL)
     Q_PROPERTY(double artworkBackgroundBlur READ artworkBackgroundBlur WRITE setArtworkBackgroundBlur NOTIFY artworkBackgroundBlurChanged FINAL)
     Q_PROPERTY(double artworkBackgroundBrightness READ artworkBackgroundBrightness WRITE setArtworkBackgroundBrightness NOTIFY artworkBackgroundBrightnessChanged FINAL)
-    /// let the cover show through the pages, not just around them
-    Q_PROPERTY(bool artworkBackgroundBehindPages READ artworkBackgroundBehindPages WRITE setArtworkBackgroundBehindPages NOTIFY artworkBackgroundBehindPagesChanged FINAL)
     Q_PROPERTY(bool debuggingEnabled READ debuggingEnabled WRITE setDebuggingEnabled NOTIFY debuggingEnabledChanged FINAL)
     Q_PROPERTY(bool pinnedPlaylistsExpanded READ pinnedPlaylistsExpanded WRITE setPinnedPlaylistsExpanded NOTIFY pinnedPlaylistsExpandedChanged FINAL)
     Q_PROPERTY(bool allPlaylistsExpanded READ allPlaylistsExpanded WRITE setAllPlaylistsExpanded NOTIFY allPlaylistsExpandedChanged FINAL)
@@ -74,6 +72,9 @@ class Settings : public QObject {
     /// no shapes behind the pages or the immersive player, and every other
     /// shape a plain circle, but for the favourite songs' heart
     Q_PROPERTY(bool noShapes READ noShapes WRITE setNoShapes NOTIFY noShapesChanged FINAL)
+    /// a frosted, translucent material instead of flat surfaces: pages, the
+    /// sheets beside them and the windows over them
+    Q_PROPERTY(bool materialGlass READ materialGlass WRITE setMaterialGlass NOTIFY materialGlassChanged FINAL)
     /// "system" (a Matugen scheme), "builtin", or a theme id
     Q_PROPERTY(QString themeSource READ themeSource WRITE setThemeSource NOTIFY themeSourceChanged FINAL)
     /// "system", "light" or "dark"; selects a variant when Matugen provides both
@@ -169,8 +170,6 @@ public:
     void setArtworkBackgroundBlur(double value);
     double artworkBackgroundBrightness() const { return m_artworkBackgroundBrightness; }
     void setArtworkBackgroundBrightness(double value);
-    bool artworkBackgroundBehindPages() const { return m_artworkBackgroundBehindPages; }
-    void setArtworkBackgroundBehindPages(bool value);
     /// adds a seconds field to the sleep timer
     bool debuggingEnabled() const { return m_debuggingEnabled; }
     void setDebuggingEnabled(bool value);
@@ -190,6 +189,8 @@ public:
     bool performanceMode() const { return m_performanceMode; }
     void setPerformanceMode(bool value);
     bool noShapes() const { return m_noShapes; }
+    bool materialGlass() const { return m_materialGlass; }
+    void setMaterialGlass(bool value);
     void setNoShapes(bool value);
     /// system follows a discovered or explicitly selected Matugen scheme
     QString themeSource() const { return m_themeSource; }
@@ -258,7 +259,6 @@ signals:
     void artworkBackgroundChanged();
     void artworkBackgroundBlurChanged();
     void artworkBackgroundBrightnessChanged();
-    void artworkBackgroundBehindPagesChanged();
     void debuggingEnabledChanged();
     void pinnedPlaylistsExpandedChanged();
     void allPlaylistsExpandedChanged();
@@ -267,6 +267,7 @@ signals:
     void reduceMotionChanged();
     void performanceModeChanged();
     void noShapesChanged();
+    void materialGlassChanged();
     void themeSourceChanged();
     void themeModeChanged();
     void matugenColorsPathChanged();
@@ -309,7 +310,6 @@ private:
     bool m_artworkBackground = false;
     double m_artworkBackgroundBlur = 40.0;
     double m_artworkBackgroundBrightness = 0.55;
-    bool m_artworkBackgroundBehindPages = false;
     bool m_debuggingEnabled = false;
     bool m_pinnedPlaylistsExpanded = false;
     bool m_allPlaylistsExpanded = false;
@@ -318,6 +318,7 @@ private:
     bool m_reduceMotion = false;
     bool m_performanceMode = false;
     bool m_noShapes = false;
+    bool m_materialGlass = true;
     QString m_themeSource = QStringLiteral("spotify");
     QString m_themeMode = QStringLiteral("system");
     QString m_matugenColorsPath = QString();

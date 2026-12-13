@@ -57,13 +57,17 @@ T.Popup {
         NumberAnimation { property: "scale"; to: 0.97; duration: Appearance.duration(120) }
     }
 
+    // a window drawn over the library rather than a card on it: with the
+    // glass surfaces on, its ground lets what is behind it through
+    readonly property bool frosted: Settings.materialGlass
+
     T.Overlay.modal: Rectangle {
-        color: Appearance.colors.scrimOverlay
+        color: root.frosted ? Qt.alpha(Appearance.colors.scrimOverlay, 0.55) : Appearance.colors.scrimOverlay
     }
 
     background: Rectangle {
         radius: Appearance.rounding.large + 8
-        color: Appearance.colors.layer0
+        color: root.frosted ? Qt.alpha(Appearance.colors.layer0, 0.72) : Appearance.colors.layer0
         border.width: 1
         border.color: Appearance.colors.layer0Border
     }
@@ -172,7 +176,7 @@ T.Popup {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 8
             radius: Appearance.rounding.large
-            color: Appearance.colors.layer1
+            color: root.frosted ? Qt.alpha(Appearance.colors.layer1, 0.5) : Appearance.colors.layer1
 
             // each page's own scatter of faint shapes, kept inside the card
             // and its rounding

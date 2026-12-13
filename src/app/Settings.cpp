@@ -166,7 +166,6 @@ void Settings::load()
         const double raw = stored<double>(m_store, "artworkBackgroundBrightness", m_artworkBackgroundBrightness);
         m_artworkBackgroundBrightness = std::clamp(raw, 0.15, 1.0);
     }
-    m_artworkBackgroundBehindPages = stored<bool>(m_store, "artworkBackgroundBehindPages", m_artworkBackgroundBehindPages);
     m_debuggingEnabled = stored<bool>(m_store, "debuggingEnabled", m_debuggingEnabled);
     m_loggingEnabled = stored<bool>(m_store, "loggingEnabled", m_loggingEnabled);
     m_pinnedPlaylistsExpanded = stored<bool>(m_store, "pinnedPlaylistsExpanded", m_pinnedPlaylistsExpanded);
@@ -182,6 +181,7 @@ void Settings::load()
     m_reduceMotion = stored<bool>(m_store, "reduceMotion", m_reduceMotion);
     m_performanceMode = stored<bool>(m_store, "performanceMode", m_performanceMode);
     m_noShapes = stored<bool>(m_store, "noShapes", m_noShapes);
+    m_materialGlass = stored<bool>(m_store, "materialGlass", m_materialGlass);
     {
         // an unknown theme falls back to the app's own colours in Theme
         const QString raw = stored<QString>(m_store, "themeSource", m_themeSource).trimmed();
@@ -440,16 +440,6 @@ void Settings::setArtworkBackgroundBrightness(double raw)
     emit artworkBackgroundBrightnessChanged();
 }
 
-void Settings::setArtworkBackgroundBehindPages(bool value)
-{
-    if (m_artworkBackgroundBehindPages == value) {
-        return;
-    }
-    m_artworkBackgroundBehindPages = value;
-    m_store.setValue(QStringLiteral("artworkBackgroundBehindPages"), value);
-    emit artworkBackgroundBehindPagesChanged();
-}
-
 void Settings::setDebuggingEnabled(bool value)
 {
     if (m_debuggingEnabled == value) {
@@ -520,6 +510,16 @@ void Settings::setPerformanceMode(bool value)
     m_performanceMode = value;
     m_store.setValue(QStringLiteral("performanceMode"), value);
     emit performanceModeChanged();
+}
+
+void Settings::setMaterialGlass(bool value)
+{
+    if (m_materialGlass == value) {
+        return;
+    }
+    m_materialGlass = value;
+    m_store.setValue(QStringLiteral("materialGlass"), value);
+    emit materialGlassChanged();
 }
 
 void Settings::setNoShapes(bool value)
