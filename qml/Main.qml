@@ -319,10 +319,10 @@ ApplicationWindow {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 8
             radius: Appearance.rounding.large
-            // the cover shows through the sheet only when asked: a page
-            // with rows is a ListView, which clips to its bounding square,
-            // not the sheet's rounding, so the corners showed bare
-            color: Settings.artworkBackground && Settings.artworkBackgroundBehindPages && Player.hasSong
+            // the cover shows through the sheet when asked: a page with rows
+            // is a ListView, which clips to its bounding square, not the
+            // sheet's rounding, so its corners are cut by CornerCaps below
+            color: window.artworkBackdropShown && Settings.artworkBackgroundBehindPages
                    ? Qt.alpha(Appearance.colors.layer1, 0.78) : Appearance.colors.layer1
 
             // the pages fill the sheet: they scroll up under the top bar,
