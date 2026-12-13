@@ -319,7 +319,11 @@ ApplicationWindow {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 8
             radius: Appearance.rounding.large
-            color: window.artworkBackdropShown ? Qt.alpha(Appearance.colors.layer1, 0.78) : Appearance.colors.layer1
+            // the cover shows through the sheet only when asked: a page
+            // with rows is a ListView, which clips to its bounding square,
+            // not the sheet's rounding, so the corners showed bare
+            color: Settings.artworkBackground && Settings.artworkBackgroundBehindPages && Player.hasSong
+                   ? Qt.alpha(Appearance.colors.layer1, 0.78) : Appearance.colors.layer1
 
             // the pages fill the sheet: they scroll up under the top bar,
             // which has no background, only its buttons on their shapes
@@ -345,7 +349,8 @@ ApplicationWindow {
             CornerCaps {
                 anchors.fill: parent
                 radius: sheet.radius
-                color: window.artworkBackdropShown ? "transparent" : window.color
+                // square-cornered pages leave their corners to the sheet
+            color: window.artworkBackdropShown && Settings.artworkBackgroundBehindPages ? "transparent" : window.color
             }
 
             TopBar {
@@ -408,7 +413,7 @@ ApplicationWindow {
                 width: Appearance.sizes.sideSheetWidth
                 height: parent.height
                 radius: Appearance.rounding.large
-                color: window.artworkBackdropShown ? Qt.alpha(Appearance.colors.layer1, 0.78) : Appearance.colors.layer1
+                color: Appearance.colors.layer1
 
                 LyricsPanel {
                     objectName: "mainLyricsPanel"

@@ -70,16 +70,22 @@ Item {
         visible: root.on
     }
 
-    // a glow in the cover's own colour, stronger at the edges than in the
-    // middle where the page's sheet covers it anyway
+    // the cover's own colours: a glow at the edges, strongest in the top
+    // left, and a cool one in the bottom right, where the theme's accent
+    // says nothing about the song
+    ArtworkColors {
+        id: coverColors
+        source: root.cover
+    }
+
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.alpha(PlayerStyle.primary, 0.22) }
-            GradientStop { position: 0.5; color: Qt.alpha(PlayerStyle.primary, 0.0) }
-            GradientStop { position: 1.0; color: Qt.alpha(PlayerStyle.secondary, 0.18) }
+            GradientStop { position: 0.0; color: Qt.alpha(coverColors.primary, 0.30) }
+            GradientStop { position: 0.45; color: Qt.alpha(coverColors.primary, 0.0) }
+            GradientStop { position: 1.0; color: Qt.alpha(coverColors.secondary, 0.26) }
         }
-        visible: root.on && PlayerStyle.palette.length > 0
+        visible: root.on && coverColors.ready
     }
 
     // only drawn while the feature is on and a song plays; the fade is what

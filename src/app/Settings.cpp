@@ -166,6 +166,7 @@ void Settings::load()
         const double raw = stored<double>(m_store, "artworkBackgroundBrightness", m_artworkBackgroundBrightness);
         m_artworkBackgroundBrightness = std::clamp(raw, 0.15, 1.0);
     }
+    m_artworkBackgroundBehindPages = stored<bool>(m_store, "artworkBackgroundBehindPages", m_artworkBackgroundBehindPages);
     m_debuggingEnabled = stored<bool>(m_store, "debuggingEnabled", m_debuggingEnabled);
     m_loggingEnabled = stored<bool>(m_store, "loggingEnabled", m_loggingEnabled);
     m_pinnedPlaylistsExpanded = stored<bool>(m_store, "pinnedPlaylistsExpanded", m_pinnedPlaylistsExpanded);
@@ -437,6 +438,16 @@ void Settings::setArtworkBackgroundBrightness(double raw)
     m_artworkBackgroundBrightness = value;
     m_store.setValue(QStringLiteral("artworkBackgroundBrightness"), value);
     emit artworkBackgroundBrightnessChanged();
+}
+
+void Settings::setArtworkBackgroundBehindPages(bool value)
+{
+    if (m_artworkBackgroundBehindPages == value) {
+        return;
+    }
+    m_artworkBackgroundBehindPages = value;
+    m_store.setValue(QStringLiteral("artworkBackgroundBehindPages"), value);
+    emit artworkBackgroundBehindPagesChanged();
 }
 
 void Settings::setDebuggingEnabled(bool value)

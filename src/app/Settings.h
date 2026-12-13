@@ -62,6 +62,8 @@ class Settings : public QObject {
     Q_PROPERTY(bool artworkBackground READ artworkBackground WRITE setArtworkBackground NOTIFY artworkBackgroundChanged FINAL)
     Q_PROPERTY(double artworkBackgroundBlur READ artworkBackgroundBlur WRITE setArtworkBackgroundBlur NOTIFY artworkBackgroundBlurChanged FINAL)
     Q_PROPERTY(double artworkBackgroundBrightness READ artworkBackgroundBrightness WRITE setArtworkBackgroundBrightness NOTIFY artworkBackgroundBrightnessChanged FINAL)
+    /// let the cover show through the pages, not just around them
+    Q_PROPERTY(bool artworkBackgroundBehindPages READ artworkBackgroundBehindPages WRITE setArtworkBackgroundBehindPages NOTIFY artworkBackgroundBehindPagesChanged FINAL)
     Q_PROPERTY(bool debuggingEnabled READ debuggingEnabled WRITE setDebuggingEnabled NOTIFY debuggingEnabledChanged FINAL)
     Q_PROPERTY(bool pinnedPlaylistsExpanded READ pinnedPlaylistsExpanded WRITE setPinnedPlaylistsExpanded NOTIFY pinnedPlaylistsExpandedChanged FINAL)
     Q_PROPERTY(bool allPlaylistsExpanded READ allPlaylistsExpanded WRITE setAllPlaylistsExpanded NOTIFY allPlaylistsExpandedChanged FINAL)
@@ -167,6 +169,8 @@ public:
     void setArtworkBackgroundBlur(double value);
     double artworkBackgroundBrightness() const { return m_artworkBackgroundBrightness; }
     void setArtworkBackgroundBrightness(double value);
+    bool artworkBackgroundBehindPages() const { return m_artworkBackgroundBehindPages; }
+    void setArtworkBackgroundBehindPages(bool value);
     /// adds a seconds field to the sleep timer
     bool debuggingEnabled() const { return m_debuggingEnabled; }
     void setDebuggingEnabled(bool value);
@@ -254,6 +258,7 @@ signals:
     void artworkBackgroundChanged();
     void artworkBackgroundBlurChanged();
     void artworkBackgroundBrightnessChanged();
+    void artworkBackgroundBehindPagesChanged();
     void debuggingEnabledChanged();
     void pinnedPlaylistsExpandedChanged();
     void allPlaylistsExpandedChanged();
@@ -304,6 +309,7 @@ private:
     bool m_artworkBackground = false;
     double m_artworkBackgroundBlur = 40.0;
     double m_artworkBackgroundBrightness = 0.55;
+    bool m_artworkBackgroundBehindPages = false;
     bool m_debuggingEnabled = false;
     bool m_pinnedPlaylistsExpanded = false;
     bool m_allPlaylistsExpanded = false;
