@@ -62,25 +62,28 @@ Item {
     readonly property bool glassy: Settings.artworkBackground && Settings.materialGlass && Player.hasSong
     readonly property bool frosted: glassy && Settings.playerBarBlur > 0.5 && !!root.backdropSource
 
-    // a window onto the page exactly where the bar sits: the page is not
-    // drawn under the bar, so it is taken from the page itself, at the bar's
-    // place in the window, rather than from a rectangle inside it
-    ShaderEffectSource {
-        id: behind
+    // the page exactly where the bar sits, through a window anchored to the
+    // bar rather than a rectangle worked out from it: mapToItem measures from
+    // the bar's own origin, so a rectangle built from it landed a whole
+    // bar-width to the right and the bar blurred that instead
+    Item {
+        id: window
         anchors.fill: surface
         visible: false
-        hideSource: false
-        // live, the page is taken again as it scrolls, so the frost follows
-        // it; off, the frame it was drawn with holds still, which is cheaper
-        live: Settings.playerBarLiveBlur
-        sourceItem: root.frosted ? root.backdropSource : null
-        sourceRect: root.frosted
-                    ? Qt.rect(root.mapToItem(root.backdropSource, 0, 0).x,
-                              root.mapToItem(root.backdropSource, 0, 0).y,
-                              root.width, root.height)
-                    : Qt.rect(0, 0, 1, 1)
-        textureSize: Qt.size(Math.max(1, Math.ceil(root.width)),
-                             Math.max(1, Math.ceil(root.height)))
+
+        ShaderEffectSource {
+            id: behind
+            anchors.fill: parent
+            sourceItem: root.frosted ? root.backdropSource : null
+            sourceRect: Qt.rect(0, 0, window.width, window.height)
+            hideSource: false
+            // live, the page is taken again as it scrolls, so the frost
+            // follows it; off, the frame it was drawn with holds, cheaper
+            live: Settings.playerBarLiveBlur
+            textureSize: Qt.size(Math.max(1, Math.ceil(window.width)),
+                                 Math.max(1, Math.ceil(window.height)))
+            visible: false
+        }
     }
 
     MultiEffect {
@@ -88,10 +91,9 @@ Item {
         visible: root.frosted
         source: behind
         blurEnabled: true
-        // 1 is blurMax points of standard deviation, and one pass stops
-        // reading as blur near it: past 64 the slider spreads over two
-        blur: Settings.playerBarBlur <= 64 ? Settings.playerBarBlur / 64
-             : Math.sqrt(Settings.playerBarBlur / 64)
+        // the slider is a percentage of the most a blur can be; 1 is
+        // blurMax points of standard deviation
+        blur: Settings.playerBarBlur / 100
         blurMax: 64
         saturation: 1.1
         // the bar's own rounding, cut from the blurred page under it

@@ -70,8 +70,8 @@ class Settings : public QObject {
     Q_PROPERTY(bool sidebarAllPlaylists READ sidebarAllPlaylists WRITE setSidebarAllPlaylists NOTIFY sidebarAllPlaylistsChanged FINAL)
     /// how solid the player bar is over the cover behind it, 0 to 1
     Q_PROPERTY(double playerBarOpacity READ playerBarOpacity WRITE setPlayerBarOpacity NOTIFY playerBarOpacityChanged FINAL)
-    /// and how much of what is behind it it blurs, 0 to 120 points of
-    /// standard deviation: past 64 it is spread over two passes
+    /// and how much of what is behind it it blurs, 0 to 100% of the most
+    /// a blur can be
     Q_PROPERTY(double playerBarBlur READ playerBarBlur WRITE setPlayerBarBlur NOTIFY playerBarBlurChanged FINAL)
     /// the bar re-takes what is under it as the page scrolls, rather than
     /// holding the frame it was drawn with
@@ -342,7 +342,7 @@ private:
     bool m_sidebarLocalFiles = true;
     bool m_sidebarAllPlaylists = false;
     double m_playerBarOpacity = 0.72;
-    double m_playerBarBlur = 32.0;
+    double m_playerBarBlur = 50.0;
     bool m_playerBarLiveBlur = true;
     QString m_immersivePlayerPanel = QStringLiteral("lyrics");
     QString m_sleepTimerFade = QStringLiteral("finalSeconds");

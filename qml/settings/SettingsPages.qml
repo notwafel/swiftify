@@ -605,9 +605,10 @@ Item {
                 ConfigSlider {
                     text: qsTr("Blur")
                     from: 0
-                    to: 120
+                    to: 100
                     stepSize: 1
                     value: Settings.playerBarBlur
+                    valueText: Math.round(Settings.playerBarBlur) + "%"
                     onMoved: (value) => Settings.playerBarBlur = value
                 }
                 ConfigSwitch {
