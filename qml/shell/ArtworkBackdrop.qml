@@ -18,65 +18,134 @@
 
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Effects
 import Swiftify
 
-// the window's background while a song plays: the playing cover, drawn as
-// the immersive player draws its own backdrop, so the library and the player
-// look like the same room. it is drawn at a quarter of the window and blurred
-// there, then stretched, so the blur costs little at any size, and it is
-// still: the moving field is the immersive player's alone.
+// the window's background: the playing cover's palette poured into the same
+// slow fluid the immersive player draws behind its cover, so the library and
+// the player are one room. the field is drawn small, blurred there and
+// stretched, so the blur costs next to nothing at any window size. still,
+// unless the live background is on.
 Item {
     id: root
 
     /// the window is on screen, so it may be drawn
     property bool shown: true
 
-    readonly property url cover: Player.hasSong ? Player.currentSong.artworkUrl : ""
     readonly property bool on: Settings.artworkBackground && root.shown && Player.hasSong
+    readonly property bool flows: Settings.livingBackdrop && !Appearance.reduceMotion
 
-    // the cover blurred on its own is a flat wash of one colour; a little
-    // more blur and a touch of saturation is what makes it read as a room
-    Image {
-        id: coverItem
-        width: Math.max(1, Math.ceil(root.width / 4))
-        height: Math.max(1, Math.ceil(root.height / 4))
-        asynchronous: true
-        cache: true
-        fillMode: Image.PreserveAspectCrop
-        source: root.cover
+    // the blur radius is the standard deviation, in points; the field is drawn
+    // at the scale that makes it about two texels, where a 13-tap blur covers it
+    readonly property real sigma: Settings.artworkBackgroundBlur
+    readonly property real renderScale: sigma > 2 ? Math.max(1 / 8, 2 / sigma) : 1
+    readonly property size textureSize: Qt.size(Math.max(1, Math.ceil(width * renderScale)),
+                                                Math.max(1, Math.ceil(height * renderScale)))
+
+    function shade(index: int): color {
+        const palette = PlayerStyle.palette
+        return palette.length > 0 ? palette[index % palette.length] : Appearance.colors.primary
+    }
+
+    BackdropClock {
+        id: clock
+        running: root.flows && root.on && root.visible
+        playing: Player.playing
+        reactivity: Settings.backdropReactivity
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        color: "#020203"
+        visible: root.on
+    }
+
+    ShaderEffect {
+        id: field
+        anchors.fill: parent
+        visible: root.on
+
+        property size itemSize: Qt.size(width, height)
+        // the still field is the moment the mac app picked for it
+        property real time: root.flows ? clock.time : 37
+        property vector4d energy: root.flows ? clock.energy : Qt.vector4d(0, 0, 0, 0)
+        property real lead: root.flows ? clock.lead : 0
+        property color c0: root.shade(0)
+        property color c1: root.shade(1)
+        property color c2: root.shade(2)
+        property color c3: root.shade(3)
+        property color c4: root.shade(4)
+
+        fragmentShader: "qrc:/shaders/liquid_backdrop.frag.qsb"
+    }
+
+    ShaderEffectSource {
+        id: fieldTexture
+        anchors.fill: parent
+        sourceItem: field
+        hideSource: true
         visible: false
+        smooth: true
+        textureSize: root.textureSize
     }
 
-    MultiEffect {
+    ShaderEffect {
+        id: across
         anchors.fill: parent
-        source: coverItem
         visible: root.on
-        blurEnabled: Settings.artworkBackgroundBlur > 0
-        blur: Settings.artworkBackgroundBlur / 64
-        blurMax: 64
-        saturation: 1.3
-        brightness: Settings.artworkBackgroundBrightness - 1
+
+        property variant source: fieldTexture
+        property vector2d texelStep: Qt.vector2d(1 / root.textureSize.width, 0)
+        property real sigma: root.sigma * root.renderScale
+
+        fragmentShader: "qrc:/shaders/backdrop_blur.frag.qsb"
     }
 
-    // the theme's ground, laid over the cover so pages of any theme keep
-    // their contrast. thin enough that the cover still reads as the colour
-    // of the room, and never the only thing between text and cover
+    ShaderEffectSource {
+        id: acrossTexture
+        anchors.fill: parent
+        sourceItem: across
+        hideSource: true
+        visible: false
+        smooth: true
+        textureSize: root.textureSize
+    }
+
+    ShaderEffect {
+        id: down
+        anchors.fill: parent
+        visible: root.on
+
+        property variant source: acrossTexture
+        property vector2d texelStep: Qt.vector2d(0, 1 / root.textureSize.height)
+        property real sigma: root.sigma * root.renderScale
+
+        fragmentShader: "qrc:/shaders/backdrop_blur.frag.qsb"
+    }
+
+    ShaderEffectSource {
+        id: blurred
+        anchors.fill: parent
+        sourceItem: down
+        hideSource: true
+        visible: false
+        smooth: true
+        textureSize: root.textureSize
+    }
+
+    ShaderEffect {
+        anchors.fill: parent
+        visible: root.on
+
+        property variant source: blurred
+
+        fragmentShader: "qrc:/shaders/backdrop_composite.frag.qsb"
+    }
+
+    // the brightness slider, as the black wash the immersive player's
+    // composite draws anyway: darker room, the pages over it still read
     Rectangle {
         anchors.fill: parent
-        color: Qt.alpha(Appearance.colors.layer0, 1 - Settings.artworkBackgroundBrightness * 0.55)
-        visible: root.on
-    }
-
-    // the cover's own colours at the edges, as the immersive player pours
-    // them: the top left brighter, the bottom right deeper
-    Rectangle {
-        anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.alpha(PlayerStyle.primary, 0.18) }
-            GradientStop { position: 0.5; color: Qt.alpha(PlayerStyle.primary, 0.0) }
-            GradientStop { position: 1.0; color: Qt.alpha(PlayerStyle.secondary, 0.16) }
-        }
+        color: Qt.alpha("#000000", (1 - Settings.artworkBackgroundBrightness) * 0.6)
         visible: root.on
     }
 

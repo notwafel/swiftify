@@ -189,7 +189,7 @@ Item {
                     text: qsTr("Blur")
                     visible: Settings.artworkBackground
                     from: 0
-                    to: 80
+                    to: 60
                     stepSize: 1
                     value: Settings.artworkBackgroundBlur
                     onMoved: (value) => Settings.artworkBackgroundBlur = value
@@ -206,22 +206,11 @@ Item {
                 }
                 ConfigSwitch {
                     text: qsTr("Live background")
-                    visible: !Settings.artworkBackground
                     checked: Settings.livingBackdrop
                     onToggledTo: (checked) => Settings.livingBackdrop = checked
                 }
                 ConfigSlider {
-                    text: qsTr("Blur")
-                    visible: !Settings.artworkBackground
-                    from: 0
-                    to: 60
-                    stepSize: 1
-                    value: Settings.backdropBlur
-                    onMoved: (value) => Settings.backdropBlur = value
-                }
-                ConfigSlider {
                     text: qsTr("Reactivity")
-                    visible: !Settings.artworkBackground
                     enabled: Settings.livingBackdrop
                     from: 0
                     to: 3
@@ -232,7 +221,7 @@ Item {
                 }
                 NoteText {
                     text: Settings.artworkBackground
-                        ? qsTr("the playing cover, blurred, behind the library, as the immersive player draws it")
+                        ? qsTr("the immersive player's backdrop, behind the library: the cover's colours, blurred")
                         : qsTr("turn this off if u want lower cpu cost")
                 }
             }
