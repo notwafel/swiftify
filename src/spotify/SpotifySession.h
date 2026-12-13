@@ -84,6 +84,9 @@ class SpotifySession : public QObject {
     Q_PROPERTY(bool loginIsForLibrary READ isLoginForLibrary NOTIFY loginChanged FINAL)
     Q_PROPERTY(QUrl authorizationUrl READ authorizationUrl NOTIFY loginChanged FINAL)
     Q_PROPERTY(QString redirectUri READ redirectUri CONSTANT FINAL)
+    /// the saved login is in a file rather than the keychain, so the person
+    /// knows it is there in plain text
+    Q_PROPERTY(bool loginStoredInFile READ isLoginStoredInFile NOTIFY loginStorageChanged FINAL)
 
 public:
     static const QStringList kLibraryScopes;
@@ -117,6 +120,7 @@ public:
     bool isRepairingLogin() const { return m_repairing.has_value(); }
     bool isLoginForLibrary() const { return m_loginPurpose == LoginPurpose::Library; }
     QUrl authorizationUrl() const { return m_authorizationUrl; }
+    bool isLoginStoredInFile() const;
     QString redirectUri() const { return OAuthFlow::redirectUri().toString(); }
 
     Q_INVOKABLE void beginPlaybackLogin();
@@ -182,6 +186,7 @@ signals:
     void loggedOut();
     /// every login asked to be kept has been written
     void credentialsSaved();
+    void loginStorageChanged();
 
 private:
     enum class LoginPurpose { Playback, Library };

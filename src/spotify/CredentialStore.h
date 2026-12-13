@@ -20,6 +20,7 @@
 
 #include <QDateTime>
 #include <QHash>
+#include <QSettings>
 #include <QString>
 #include <QCoroTask>
 
@@ -58,6 +59,8 @@ public:
     virtual QCoro::Task<std::optional<StoredCredentials>> load(Account account) = 0;
     virtual QCoro::Task<> save(Account account, StoredCredentials credentials) = 0;
     virtual QCoro::Task<> removeAll() = 0;
+    /// true when the logins could not go in the keychain and live in a file
+    virtual bool usingFallback() const { return false; }
 
     /// the keychain item names the apple apps use. a development build on a mac
     /// would otherwise share (and rotate) the swift app's own login.
@@ -73,11 +76,25 @@ public:
 };
 
 /// the secret service (gnome keyring, kwallet, keepassxc) through qtkeychain.
+/// without a service to talk to — no session bus, no daemon, a backend that
+/// cannot store what it is given — the login is kept in a file of the user's
+/// own instead: losing it on every launch is worse than a plain file, and the
+/// person is told which it is.
 class KeychainCredentialStore : public CredentialStore {
 public:
     QCoro::Task<std::optional<StoredCredentials>> load(Account account) override;
     QCoro::Task<> save(Account account, StoredCredentials credentials) override;
     QCoro::Task<> removeAll() override;
+
+    /// true once the keychain could not be used and the file was
+    bool usingFallback() const override { return m_fallback; }
+    /// where the file is, empty until one is written
+    QString fallbackPath() const;
+
+private:
+    std::optional<QSettings> &file();
+    std::optional<QSettings> m_file;
+    bool m_fallback = false;
 };
 
 /// kept in memory, for tests.

@@ -121,6 +121,11 @@ void SpotifySession::clearReportedError()
     m_reportedError.clear();
 }
 
+bool SpotifySession::isLoginStoredInFile() const
+{
+    return m_credentials->usingFallback();
+}
+
 void SpotifySession::setStatus(const QString &status)
 {
     if (m_status != status) {
@@ -774,6 +779,7 @@ QCoro::Task<> SpotifySession::drainSaves(CredentialStore::Account account)
     }
     queue.running = false;
     if (!m_saves[0].running && !m_saves[1].running) {
+        emit loginStorageChanged();
         emit credentialsSaved();
     }
 }

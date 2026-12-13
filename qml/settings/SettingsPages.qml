@@ -705,6 +705,11 @@ Item {
                 NoteText {
                     text: qsTr("forgets both logins on this computer, local files stay of course")
                 }
+                NoteText {
+                    visible: Session.loginStoredInFile
+                    text: qsTr("no keyring was reachable, so the logins are kept in a file of your own instead")
+                        + " " + qsTr("(a keyring like gnome-keyring or kwallet makes them encrypted)")
+                }
 
                 StyledDialog {
                     id: logOutDialog
