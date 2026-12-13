@@ -56,16 +56,12 @@ Item {
         color: Qt.rgba(0, 0, 0, 0.2)
     }
 
-    // what is behind the bar, held still and blurred under it: the page's
-    // own backdrop, as the top bar's search field takes it. only while the
-    // cover is behind and the glass is on, where the bar shows through
+    // what is behind the bar, blurred under it: the page is not drawn under
+    // the bar, so it is taken from the page through a window anchored to the
+    // bar, at the bar's own place in it, and that is what blurs
     readonly property bool glassy: Settings.artworkBackground && Settings.materialGlass && Player.hasSong
     readonly property bool frosted: glassy && Settings.playerBarBlur > 0.5 && !!root.backdropSource
 
-    // the page exactly where the bar sits, through a window anchored to the
-    // bar rather than a rectangle worked out from it: mapToItem measures from
-    // the bar's own origin, so a rectangle built from it landed a whole
-    // bar-width to the right and the bar blurred that instead
     Item {
         id: window
         anchors.fill: surface
@@ -77,8 +73,6 @@ Item {
             sourceItem: root.frosted ? root.backdropSource : null
             sourceRect: Qt.rect(0, 0, window.width, window.height)
             hideSource: false
-            // live, the page is taken again as it scrolls, so the frost
-            // follows it; off, the frame it was drawn with holds, cheaper
             live: Settings.playerBarLiveBlur
             textureSize: Qt.size(Math.max(1, Math.ceil(window.width)),
                                  Math.max(1, Math.ceil(window.height)))
@@ -86,21 +80,7 @@ Item {
         }
     }
 
-    MultiEffect {
-        anchors.fill: surface
-        visible: root.frosted
-        source: behind
-        blurEnabled: true
-        // the slider is a percentage of the most a blur can be; 1 is
-        // blurMax points of standard deviation
-        blur: Settings.playerBarBlur / 100
-        blurMax: 64
-        saturation: 1.1
-        // the bar's own rounding, cut from the blurred page under it
-        maskEnabled: true
-        maskSource: barMask
-    }
-
+    // the bar's rounding, cut from the blur it draws
     Item {
         id: barMask
         anchors.fill: surface
@@ -111,6 +91,48 @@ Item {
             anchors.fill: parent
             radius: surface.radius
         }
+    }
+
+    // one blur, over the whole bar: the page under it, blurred, then the
+    // bar's own tint over that. a layer, not a source: the effect is what
+    // draws, and the mask cuts its rounding out of it
+    Item {
+        id: glass
+        anchors.fill: surface
+        visible: root.frosted
+        layer.enabled: true
+        layer.smooth: true
+        layer.textureSize: Qt.size(Math.max(1, Math.ceil(width * 2)),
+                                   Math.max(1, Math.ceil(height * 2)))
+        layer.effect: MultiEffect {
+            blurEnabled: true
+            blur: Settings.playerBarBlur / 100
+            blurMax: 64
+            saturation: 1.15
+            maskEnabled: true
+            maskSource: barMask
+        }
+
+        // the page under the bar, at its place in it: the layer blurs this
+        ShaderEffectSource {
+            anchors.fill: parent
+            sourceItem: behind
+            sourceRect: Qt.rect(0, 0, width, height)
+            hideSource: false
+            live: true
+        }
+    }
+
+    // the bar's own tint over the blur, at the opacity the person chose: at
+    // 100% it is solid material, lower it lets the blurred page through
+    Rectangle {
+        anchors.fill: surface
+        radius: surface.radius
+        visible: root.glassy
+        color: Qt.alpha(root.scheme.surfaceContainerHigh, Settings.playerBarOpacity)
+        border.width: 1
+        border.color: Qt.rgba(root.scheme.outlineVariant.r, root.scheme.outlineVariant.g,
+                              root.scheme.outlineVariant.b, 0.4)
     }
 
     Rectangle {
@@ -126,9 +148,9 @@ Item {
             onWheel: (wheel) => wheel.accepted = true
         }
         radius: 20
-        color: root.glassy ? Qt.alpha(root.scheme.surfaceContainerHigh, Settings.playerBarOpacity)
-                           : root.scheme.surfaceContainerHigh
-        border.width: 1
+        // flat when the glass is off: there the bar is the surface itself
+        color: root.glassy ? "transparent" : root.scheme.surfaceContainerHigh
+        border.width: root.glassy ? 0 : 1
         border.color: Qt.rgba(root.scheme.outlineVariant.r, root.scheme.outlineVariant.g, root.scheme.outlineVariant.b, 0.4)
     }
 
