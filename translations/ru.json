@@ -683,5 +683,7 @@
   "a required string was missing": "Отсутствует обязательный параметр",
   "a string was not valid utf-8": "Текст содержит некорректную последовательность UTF-8",
   "no keyring was reachable, so the logins are kept in a file of your own instead": "связка ключей недоступна, поэтому логины хранятся в вашем файле",
-  "(a keyring like gnome-keyring or kwallet makes them encrypted)": "(gnome-keyring или kwallet сделают их зашифрованными)"
+  "(a keyring like gnome-keyring or kwallet makes them encrypted)": "(gnome-keyring или kwallet сделают их зашифрованными)",
+  "Opacity": "Непрозрачность",
+  "the bar blurs the page under it, and its opacity is how much of it shows through": "панель размывает страницу под собой, а непрозрачность — сколько её видно сквозь"
 }

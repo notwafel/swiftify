@@ -20,6 +20,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Templates as T
+import QtQuick.Effects
 import Swiftify
 
 // settings, as a sheet over the window rather than a window of its own, laid
@@ -58,16 +59,43 @@ T.Popup {
     }
 
     // a window drawn over the library rather than a card on it: with the
-    // glass surfaces on, its ground lets what is behind it through
+    // glass surfaces on, the library behind it is held, blurred, and the
+    // window's own ground laid thin over that
     readonly property bool frosted: Settings.materialGlass
+    /// the window behind the overlay, which holds the page under the dialog
+    readonly property Item windowItem: parent ? parent.parent : null
 
-    T.Overlay.modal: Rectangle {
-        color: root.frosted ? Qt.alpha(Appearance.colors.scrimOverlay, 0.55) : Appearance.colors.scrimOverlay
+    T.Overlay.modal: Item {
+        Rectangle {
+            anchors.fill: parent
+            color: root.frosted ? Qt.alpha(Appearance.colors.scrimOverlay, 0.5) : Appearance.colors.scrimOverlay
+        }
+
+        ShaderEffectSource {
+            id: behind
+            anchors.fill: parent
+            sourceItem: root.frosted && root.opened ? root.windowItem : null
+            hideSource: false
+            live: false
+            visible: false
+            sourceRect: Qt.rect(0, 0, Math.max(1, width), Math.max(1, height))
+            textureSize: Qt.size(Math.max(1, Math.ceil(width / 2)), Math.max(1, Math.ceil(height / 2)))
+        }
+
+        MultiEffect {
+            anchors.fill: parent
+            visible: root.frosted && root.opened
+            source: behind
+            blurEnabled: true
+            blur: 0.5
+            blurMax: 64
+            saturation: 1.1
+        }
     }
 
     background: Rectangle {
         radius: Appearance.rounding.large + 8
-        color: root.frosted ? Qt.alpha(Appearance.colors.layer0, 0.72) : Appearance.colors.layer0
+        color: root.frosted ? Qt.alpha(Appearance.colors.layer0, 0.55) : Appearance.colors.layer0
         border.width: 1
         border.color: Appearance.colors.layer0Border
     }

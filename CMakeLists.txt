@@ -350,10 +350,14 @@ if(APPLE)
     set_source_files_properties(src/system/macos/NowPlaying.mm src/system/macos/MacWindow.mm
         PROPERTIES COMPILE_OPTIONS -fobjc-arc)
 endif()
+# the saved login is sealed with aes-256-gcm when it cannot go in the
+# keychain, so it needs libcrypto on every platform
+find_package(OpenSSL REQUIRED COMPONENTS Crypto)
 target_link_libraries(swiftify_app PUBLIC
     Qt6::Core Qt6::Gui Qt6::Network Qt6::Concurrent Qt6::Qml Qt6::Quick Qt6::QuickControls2
     QCoro6::Core QCoro6::Network
     qt6keychain
+    OpenSSL::Crypto
     material_color_utilities
     spotify_core)
 

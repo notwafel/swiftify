@@ -20,7 +20,6 @@
 
 #include <QDateTime>
 #include <QHash>
-#include <QSettings>
 #include <QString>
 #include <QCoroTask>
 
@@ -92,9 +91,16 @@ public:
     QString fallbackPath() const;
 
 private:
-    std::optional<QSettings> &file();
-    std::optional<QSettings> m_file;
+    /// the file's key, made on first use and kept beside it with the owner's
+    /// read and write alone. the logins in the file are sealed with it,
+    /// AES-256-GCM, a fresh nonce each save, so the file holds no token in
+    /// the clear and cannot be edited without the key
+    QByteArray &fileKey();
+    QString keyPath() const;
+    QString credentialsPath() const;
+
     bool m_fallback = false;
+    QByteArray m_key;
 };
 
 /// kept in memory, for tests.

@@ -38,6 +38,8 @@ Item {
     readonly property bool titleFits: nowPlaying.width - artwork.width - 8 >= 48
     readonly property bool showsMeter: !compact && Settings.visualizersEnabled && Settings.playerBarVisualizer && Player.hasSong
     property bool progressExpanded: seek.expanded
+    /// the page under the bar, which it blurs when it shows through
+    property Item backdropSource
 
     implicitHeight: tiny ? 56 : 64
     opacity: Window.active ? 1 : 0.82
@@ -54,6 +56,56 @@ Item {
         color: Qt.rgba(0, 0, 0, 0.2)
     }
 
+    // what is behind the bar, held still and blurred under it: the page's
+    // own backdrop, as the top bar's search field takes it. only while the
+    // cover is behind and the glass is on, where the bar shows through
+    readonly property bool glassy: Settings.artworkBackground && Settings.materialGlass && Player.hasSong
+    readonly property bool frosted: glassy && Settings.playerBarBlur > 0.5 && !!root.backdropSource
+
+    // a window onto the page exactly where the bar sits: the page is not
+    // drawn under the bar, so it is taken from the page itself, at the bar's
+    // place in the window, rather than from a rectangle inside it
+    ShaderEffectSource {
+        id: behind
+        anchors.fill: surface
+        visible: false
+        hideSource: false
+        live: false
+        sourceItem: root.frosted ? root.backdropSource : null
+        sourceRect: root.frosted
+                    ? Qt.rect(root.mapToItem(root.backdropSource, 0, 0).x,
+                              root.mapToItem(root.backdropSource, 0, 0).y,
+                              root.width, root.height)
+                    : Qt.rect(0, 0, 1, 1)
+        textureSize: Qt.size(Math.max(1, Math.ceil(root.width)),
+                             Math.max(1, Math.ceil(root.height)))
+    }
+
+    MultiEffect {
+        anchors.fill: surface
+        visible: root.frosted
+        source: behind
+        blurEnabled: true
+        blur: Settings.playerBarBlur / 64
+        blurMax: 64
+        saturation: 1.1
+        // the bar's own rounding, cut from the blurred page under it
+        maskEnabled: true
+        maskSource: barMask
+    }
+
+    Item {
+        id: barMask
+        anchors.fill: surface
+        visible: false
+        layer.enabled: true
+
+        Rectangle {
+            anchors.fill: parent
+            radius: surface.radius
+        }
+    }
+
     Rectangle {
         id: surface
         anchors.fill: parent
@@ -67,8 +119,8 @@ Item {
             onWheel: (wheel) => wheel.accepted = true
         }
         radius: 20
-        color: Settings.artworkBackground && Settings.materialGlass && Player.hasSong
-               ? Qt.alpha(root.scheme.surfaceContainerHigh, Settings.playerBarOpacity) : root.scheme.surfaceContainerHigh
+        color: root.glassy ? Qt.alpha(root.scheme.surfaceContainerHigh, Settings.playerBarOpacity)
+                           : root.scheme.surfaceContainerHigh
         border.width: 1
         border.color: Qt.rgba(root.scheme.outlineVariant.r, root.scheme.outlineVariant.g, root.scheme.outlineVariant.b, 0.4)
     }

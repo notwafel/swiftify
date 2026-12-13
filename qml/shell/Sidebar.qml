@@ -83,10 +83,13 @@ Item {
                 selected: root.isSelected(Library.Page.Songs)
                 onClicked: Library.showSavedSongs()
             }
-            NavigationItem {
+            // a row that is not shown is not built at all: a Column lays out
+            // every child, shown or not, so visibility alone left its height
+            Loader {
                 width: parent.width
-                visible: Settings.sidebarLocalFiles
-                height: visible ? implicitHeight : 0
+                active: Settings.sidebarLocalFiles
+                sourceComponent: NavigationItem {
+                width: parent ? parent.width : 0
                 text: qsTr("Local Files")
                 iconShape: "clamShell"
                 symbol: "folder_open"
@@ -95,6 +98,7 @@ Item {
                 selected: root.isSelected(Library.Page.LocalFiles) || root.isSelected(Library.Page.LocalTracks)
                           || (root.isSelected(Library.Page.Playlist) && Library.selectedPlaylist.isLocal)
                 onClicked: Library.showLocalFiles()
+                }
             }
             NavigationItem {
                 width: parent.width
@@ -119,10 +123,11 @@ Item {
                 }
             }
 
-            NavigationItem {
+            Loader {
                 width: parent.width
-                visible: Settings.sidebarAllPlaylists
-                height: visible ? implicitHeight : 0
+                active: Settings.sidebarAllPlaylists
+                sourceComponent: NavigationItem {
+                width: parent ? parent.width : 0
                 text: qsTr("Pinned Playlists")
                 iconShape: "flower"
                 symbol: "push_pin"
@@ -138,6 +143,7 @@ Item {
                     Behavior on rotation {
                         ElementMoveSmall {}
                     }
+                }
                 }
             }
 
@@ -184,10 +190,11 @@ Item {
                 }
             }
 
-            NavigationItem {
+            Loader {
                 width: parent.width
-                visible: Settings.sidebarAllPlaylists
-                height: visible ? implicitHeight : 0
+                active: Settings.sidebarAllPlaylists
+                sourceComponent: NavigationItem {
+                width: parent ? parent.width : 0
                 text: qsTr("All Playlists")
                 iconShape: "bun"
                 symbol: "grid_view"
@@ -203,6 +210,7 @@ Item {
                     Behavior on rotation {
                         ElementMoveSmall {}
                     }
+                }
                 }
             }
 

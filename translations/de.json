@@ -676,5 +676,7 @@
   "a required string was missing": "Ein erforderlicher String fehlte",
   "a string was not valid utf-8": "Ein String war kein gültiges UTF-8",
   "no keyring was reachable, so the logins are kept in a file of your own instead": "kein Schlüsselbund erreichbar, die Logins liegen stattdessen in einer eigenen Datei",
-  "(a keyring like gnome-keyring or kwallet makes them encrypted)": "(ein Schlüsselbund wie gnome-keyring oder kwallet verschlüsselt sie)"
+  "(a keyring like gnome-keyring or kwallet makes them encrypted)": "(ein Schlüsselbund wie gnome-keyring oder kwallet verschlüsselt sie)",
+  "Opacity": "Deckkraft",
+  "the bar blurs the page under it, and its opacity is how much of it shows through": "die Leiste verwischt die Seite darunter, die Deckkraft bestimmt, wie viel durchscheint"
 }

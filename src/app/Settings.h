@@ -70,6 +70,8 @@ class Settings : public QObject {
     Q_PROPERTY(bool sidebarAllPlaylists READ sidebarAllPlaylists WRITE setSidebarAllPlaylists NOTIFY sidebarAllPlaylistsChanged FINAL)
     /// how solid the player bar is over the cover behind it, 0 to 1
     Q_PROPERTY(double playerBarOpacity READ playerBarOpacity WRITE setPlayerBarOpacity NOTIFY playerBarOpacityChanged FINAL)
+    /// and how much of what is behind it it blurs, 0 to 64
+    Q_PROPERTY(double playerBarBlur READ playerBarBlur WRITE setPlayerBarBlur NOTIFY playerBarBlurChanged FINAL)
     Q_PROPERTY(QString immersivePlayerPanel READ immersivePlayerPanel WRITE setImmersivePlayerPanel NOTIFY immersivePlayerPanelChanged FINAL)
     Q_PROPERTY(QString sleepTimerFade READ sleepTimerFade WRITE setSleepTimerFade NOTIFY sleepTimerFadeChanged FINAL)
     Q_PROPERTY(bool reduceMotion READ reduceMotion WRITE setReduceMotion NOTIFY reduceMotionChanged FINAL)
@@ -187,6 +189,8 @@ public:
     void setSidebarAllPlaylists(bool value);
     double playerBarOpacity() const { return m_playerBarOpacity; }
     void setPlayerBarOpacity(double value);
+    double playerBarBlur() const { return m_playerBarBlur; }
+    void setPlayerBarBlur(double value);
     void setAllPlaylistsExpanded(bool value);
     QString immersivePlayerPanel() const { return m_immersivePlayerPanel; }
     void setImmersivePlayerPanel(const QString &value);
@@ -276,6 +280,7 @@ signals:
     void sidebarLocalFilesChanged();
     void sidebarAllPlaylistsChanged();
     void playerBarOpacityChanged();
+    void playerBarBlurChanged();
     void immersivePlayerPanelChanged();
     void sleepTimerFadeChanged();
     void reduceMotionChanged();
@@ -330,6 +335,7 @@ private:
     bool m_sidebarLocalFiles = true;
     bool m_sidebarAllPlaylists = false;
     double m_playerBarOpacity = 0.72;
+    double m_playerBarBlur = 24.0;
     QString m_immersivePlayerPanel = QStringLiteral("lyrics");
     QString m_sleepTimerFade = QStringLiteral("finalSeconds");
     bool m_reduceMotion = false;

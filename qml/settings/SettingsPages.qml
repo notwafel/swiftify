@@ -204,16 +204,6 @@ Item {
                     valueText: Math.round(Settings.artworkBackgroundBrightness * 100) + "%"
                     onMoved: (value) => Settings.artworkBackgroundBrightness = value
                 }
-                ConfigSlider {
-                    text: qsTr("Player bar")
-                    visible: Settings.artworkBackground
-                    from: 0.2
-                    to: 1
-                    stepSize: 0.02
-                    value: Settings.playerBarOpacity
-                    valueText: Math.round(Settings.playerBarOpacity * 100) + "%"
-                    onMoved: (value) => Settings.playerBarOpacity = value
-                }
                 ConfigSwitch {
                     text: qsTr("Live background")
                     checked: Settings.livingBackdrop
@@ -600,6 +590,32 @@ Item {
                 }
                 NoteText {
                     text: qsTr("pages, side sheets and windows let the background through, blurred; off is flat material")
+                }
+            }
+
+            ContentSection {
+                title: qsTr("Player bar")
+                symbol: "play_circle"
+
+                ConfigSlider {
+                    text: qsTr("Opacity")
+                    from: 0.2
+                    to: 1
+                    stepSize: 0.02
+                    value: Settings.playerBarOpacity
+                    valueText: Math.round(Settings.playerBarOpacity * 100) + "%"
+                    onMoved: (value) => Settings.playerBarOpacity = value
+                }
+                ConfigSlider {
+                    text: qsTr("Blur")
+                    from: 0
+                    to: 64
+                    stepSize: 1
+                    value: Settings.playerBarBlur
+                    onMoved: (value) => Settings.playerBarBlur = value
+                }
+                NoteText {
+                    text: qsTr("the bar blurs the page under it, and its opacity is how much of it shows through")
                 }
             }
 

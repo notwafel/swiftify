@@ -22,11 +22,16 @@
 
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
+#include <QSettings>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRandomGenerator>
 #include <QStandardPaths>
 #include <QTimeZone>
 #include <qt6keychain/keychain.h>
+
+#include <openssl/evp.h>
 #include <QCoroSignal>
 #include <QLoggingCategory>
 
@@ -50,6 +55,100 @@ bool keychainUnusable(QKeychain::Error error)
 {
     return error == QKeychain::NoBackendAvailable || error == QKeychain::NotImplemented
            || error == QKeychain::OtherError || error == QKeychain::AccessDenied;
+}
+
+/// what a sealed login starts with, so a file from an older build, or one
+/// written by hand, is never mistaken for a sealed one
+constexpr char kSealedPrefix[] = "swiftify-sealed-1:";
+
+QByteArray randomBytes(int count)
+{
+    QByteArray bytes(count, Qt::Uninitialized);
+    QRandomGenerator::system()->generate(bytes.begin(), bytes.end());
+    return bytes;
+}
+
+/// the login sealed: a 12 byte nonce, then AES-256-GCM's ciphertext and tag
+QByteArray seal(const QByteArray &plain, const QByteArray &key)
+{
+    if (key.size() != 32) {
+        return {};
+    }
+    const QByteArray nonce = randomBytes(12);
+    QByteArray sealed(nonce.size() + plain.size() + 16, Qt::Uninitialized);
+    memcpy(sealed.data(), nonce.constData(), size_t(nonce.size()));
+    EVP_CIPHER_CTX *ctx = EVP_CIPHER_CTX_new();
+    if (!ctx) {
+        return {};
+    }
+    int written = 0;
+    int total = 0;
+    bool ok = EVP_EncryptInit_ex(ctx, EVP_aes_256_gcm(), nullptr, nullptr, nullptr) == 1
+              && EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_GCM_SET_IVLEN, nonce.size(), nullptr) == 1
+              && EVP_EncryptInit_ex(ctx, nullptr, nullptr,
+                                    reinterpret_cast<const unsigned char *>(key.constData()),
+                                    reinterpret_cast<const unsigned char *>(nonce.constData()))
+                     == 1;
+    auto *out = reinterpret_cast<unsigned char *>(sealed.data() + nonce.size());
+    if (ok && !plain.isEmpty()) {
+        ok = EVP_EncryptUpdate(ctx, out, &written,
+                               reinterpret_cast<const unsigned char *>(plain.constData()),
+                               int(plain.size()))
+             == 1;
+        total = written;
+    }
+    if (ok) {
+        ok = EVP_EncryptFinal_ex(ctx, out + total, &written) == 1;
+    }
+    if (ok) {
+        ok = EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_GCM_GET_TAG, 16, out + total) == 1;
+    }
+    EVP_CIPHER_CTX_free(ctx);
+    return ok ? QByteArray(kSealedPrefix) + sealed : QByteArray();
+}
+
+/// the login unsealed, nullopt when it was changed after sealing or the key
+/// is not the one it was sealed with
+std::optional<QByteArray> unseal(const QByteArray &stored, const QByteArray &key)
+{
+    const QByteArray prefix(kSealedPrefix);
+    if (key.size() != 32 || !stored.startsWith(prefix)) {
+        return std::nullopt;
+    }
+    const QByteArray sealed = stored.mid(prefix.size());
+    if (sealed.size() < 12 + 16) {
+        return std::nullopt;
+    }
+    const QByteArray nonce = sealed.left(12);
+    const int cipherSize = int(sealed.size()) - 12 - 16;
+    QByteArray plain(cipherSize, Qt::Uninitialized);
+    EVP_CIPHER_CTX *ctx = EVP_CIPHER_CTX_new();
+    if (!ctx) {
+        return std::nullopt;
+    }
+    int written = 0;
+    int total = 0;
+    bool ok = EVP_DecryptInit_ex(ctx, EVP_aes_256_gcm(), nullptr, nullptr, nullptr) == 1
+              && EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_GCM_SET_IVLEN, nonce.size(), nullptr) == 1
+              && EVP_DecryptInit_ex(ctx, nullptr, nullptr,
+                                    reinterpret_cast<const unsigned char *>(key.constData()),
+                                    reinterpret_cast<const unsigned char *>(nonce.constData()))
+                     == 1;
+    const auto *in = reinterpret_cast<const unsigned char *>(sealed.constData() + 12);
+    auto *out = reinterpret_cast<unsigned char *>(plain.data());
+    if (ok && cipherSize > 0) {
+        ok = EVP_DecryptUpdate(ctx, out, &written, in, cipherSize) == 1;
+        total = written;
+    }
+    if (ok) {
+        // the tag is not written through, so the final step may see it
+        ok = EVP_CIPHER_CTX_ctrl(ctx, EVP_CTRL_GCM_SET_TAG, 16,
+                                 const_cast<unsigned char *>(in + cipherSize))
+             == 1
+             && EVP_DecryptFinal_ex(ctx, out + total, &written) == 1;
+    }
+    EVP_CIPHER_CTX_free(ctx);
+    return ok ? std::optional(plain) : std::nullopt;
 }
 
 } // namespace
@@ -97,17 +196,42 @@ QString CredentialStore::accountName(Account account)
 
 QString KeychainCredentialStore::fallbackPath() const
 {
-    return m_fallback && m_file ? m_file->fileName() : QString();
+    return m_fallback ? credentialsPath() : QString();
 }
 
-std::optional<QSettings> &KeychainCredentialStore::file()
+QString KeychainCredentialStore::keyPath() const
 {
-    if (!m_file) {
-        const QString folder = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-        QDir().mkpath(folder);
-        m_file.emplace(QDir(folder).filePath(QStringLiteral("login.ini")), QSettings::IniFormat);
+    return QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation))
+        .filePath(QStringLiteral("login.key"));
+}
+
+QString KeychainCredentialStore::credentialsPath() const
+{
+    return QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation))
+        .filePath(QStringLiteral("login.ini"));
+}
+
+QByteArray &KeychainCredentialStore::fileKey()
+{
+    if (!m_key.isEmpty()) {
+        return m_key;
     }
-    return m_file;
+    QFile keyFile(keyPath());
+    QByteArray key;
+    if (keyFile.open(QIODevice::ReadOnly)) {
+        key = QByteArray::fromBase64(keyFile.readAll().trimmed());
+    }
+    if (key.size() != 32) {
+        key = randomBytes(32);
+        QDir().mkpath(QFileInfo(keyFile).absolutePath());
+        if (keyFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            keyFile.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+            keyFile.write(key.toBase64());
+            keyFile.close();
+        }
+    }
+    m_key = key;
+    return m_key;
 }
 
 QCoro::Task<std::optional<StoredCredentials>> KeychainCredentialStore::load(Account account)
@@ -134,12 +258,16 @@ QCoro::Task<std::optional<StoredCredentials>> KeychainCredentialStore::load(Acco
         throw storeError(QStringLiteral("load"), job.errorString());
     }
 
-    std::optional<QSettings> &settings = file();
-    const QString stored = settings->value(accountName(account)).toString();
+    QSettings settings(credentialsPath(), QSettings::IniFormat);
+    const QString stored = settings.value(accountName(account)).toString();
     if (stored.isEmpty()) {
         co_return std::nullopt;
     }
-    const auto credentials = StoredCredentials::fromJson(stored.toUtf8());
+    const std::optional<QByteArray> plain = unseal(stored.toUtf8(), fileKey());
+    if (!plain) {
+        throw storeError(QStringLiteral("load"), QStringLiteral("it cannot be unsealed."));
+    }
+    const auto credentials = StoredCredentials::fromJson(*plain);
     if (!credentials) {
         throw storeError(QStringLiteral("load"), QStringLiteral("it is damaged."));
     }
@@ -165,20 +293,23 @@ QCoro::Task<> KeychainCredentialStore::save(Account account, StoredCredentials c
                                  << job.errorString();
         m_fallback = true;
     }
-    std::optional<QSettings> &settings = file();
-    settings->setValue(accountName(account), QString::fromUtf8(credentials.toJson()));
-    settings->sync();
-    if (settings->status() != QSettings::NoError) {
+    const QByteArray sealed = seal(credentials.toJson(), fileKey());
+    if (sealed.isEmpty()) {
+        throw storeError(QStringLiteral("save"), QStringLiteral("it could not be sealed."));
+    }
+    QSettings settings(credentialsPath(), QSettings::IniFormat);
+    settings.setValue(accountName(account), QString::fromUtf8(sealed));
+    settings.sync();
+    if (settings.status() != QSettings::NoError) {
         throw storeError(QStringLiteral("save"), QStringLiteral("the login file could not be written."));
     }
 }
 
 QCoro::Task<> KeychainCredentialStore::removeAll()
 {
-    if (m_file) {
-        m_file->clear();
-        m_file->sync();
-    }
+    QFile(credentialsPath()).remove();
+    QFile(keyPath()).remove();
+    m_key.clear();
     for (const Account account : {Account::Playback, Account::Library}) {
         QKeychain::DeletePasswordJob job(service());
         job.setAutoDelete(false);

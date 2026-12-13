@@ -114,9 +114,12 @@ Flickable {
         width: parent ? parent.width : 0
         implicitHeight: body.y + body.implicitHeight + 20
         radius: 24
-        color: Appearance.colors.surfaceContainerLow
+        // over the cover behind, a card of glass rather than a grey slab
+        color: Settings.artworkBackground && Settings.materialGlass && Player.hasSong
+               ? Qt.alpha(Appearance.colors.surfaceContainerLow, 0.45)
+               : Appearance.colors.surfaceContainerLow
         border.width: 0.75
-        border.color: Qt.rgba(1, 1, 1, 0.07)
+        border.color: Qt.rgba(1, 1, 1, Settings.materialGlass ? 0.16 : 0.07)
 
         Row {
             id: heading
