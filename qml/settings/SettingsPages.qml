@@ -176,13 +176,43 @@ Item {
                 title: qsTr("Background")
                 symbol: "wallpaper"
 
+                ConfigSelection {
+                    text: qsTr("What fills the background")
+                    currentIndex: Settings.artworkBackground ? 1 : 0
+                    segments: [
+                        Segment { text: qsTr("Living colours"); symbol: "water" },
+                        Segment { text: qsTr("Cover art"); symbol: "album" }
+                    ]
+                    onActivated: (index) => Settings.artworkBackground = index === 1
+                }
+                ConfigSlider {
+                    text: qsTr("Blur")
+                    visible: Settings.artworkBackground
+                    from: 0
+                    to: 80
+                    stepSize: 1
+                    value: Settings.artworkBackgroundBlur
+                    onMoved: (value) => Settings.artworkBackgroundBlur = value
+                }
+                ConfigSlider {
+                    text: qsTr("Brightness")
+                    visible: Settings.artworkBackground
+                    from: 0.15
+                    to: 1
+                    stepSize: 0.05
+                    value: Settings.artworkBackgroundBrightness
+                    valueText: Math.round(Settings.artworkBackgroundBrightness * 100) + "%"
+                    onMoved: (value) => Settings.artworkBackgroundBrightness = value
+                }
                 ConfigSwitch {
                     text: qsTr("Live background")
+                    visible: !Settings.artworkBackground
                     checked: Settings.livingBackdrop
                     onToggledTo: (checked) => Settings.livingBackdrop = checked
                 }
                 ConfigSlider {
                     text: qsTr("Blur")
+                    visible: !Settings.artworkBackground
                     from: 0
                     to: 60
                     stepSize: 1
@@ -191,6 +221,7 @@ Item {
                 }
                 ConfigSlider {
                     text: qsTr("Reactivity")
+                    visible: !Settings.artworkBackground
                     enabled: Settings.livingBackdrop
                     from: 0
                     to: 3
@@ -200,7 +231,9 @@ Item {
                     onMoved: (value) => Settings.backdropReactivity = value
                 }
                 NoteText {
-                    text: qsTr("turn this off if u want lower cpu cost")
+                    text: Settings.artworkBackground
+                        ? qsTr("the playing cover, blurred, behind the pages")
+                        : qsTr("turn this off if u want lower cpu cost")
                 }
             }
         }

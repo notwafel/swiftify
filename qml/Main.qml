@@ -70,7 +70,11 @@ ApplicationWindow {
     leftPadding: 0
     rightPadding: 0
     bottomPadding: 0
-    color: App.windows && immersiveReveal > 0 ? PlayerStyle.darkScheme.layer0 : Appearance.colors.layer0
+    color: (App.windows && immersiveReveal > 0) ? PlayerStyle.darkScheme.layer0
+         : artworkBackdropShown ? "transparent"
+         : Appearance.colors.layer0
+    /// the cover shows behind the pages, so the corners cut through to it
+    readonly property bool artworkBackdropShown: Settings.artworkBackground && Player.hasSong
     // shown and hidden by hand: closing hides it to the tray
     visible: true
 
@@ -250,6 +254,13 @@ ApplicationWindow {
         // nothing under the opaque immersive player is drawn, or animates
         visible: window.onScreen && !Session.evaluatingStoredLogin && window.immersiveReveal < 1
 
+        // the playing cover blurred, behind everything else, when the
+        // background is set to it
+        ArtworkBackdrop {
+            anchors.fill: parent
+            shown: window.onScreen
+        }
+
         // the top edge moves the window, as a title bar would: the gutter
         // above the page and, on macos, the traffic lights' strip. it sits
         // under everything else, so it only gets what nothing above takes.
@@ -308,7 +319,7 @@ ApplicationWindow {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 8
             radius: Appearance.rounding.large
-            color: Appearance.colors.layer1
+            color: window.artworkBackdropShown ? Qt.alpha(Appearance.colors.layer1, 0.78) : Appearance.colors.layer1
 
             // the pages fill the sheet: they scroll up under the top bar,
             // which has no background, only its buttons on their shapes
@@ -334,7 +345,7 @@ ApplicationWindow {
             CornerCaps {
                 anchors.fill: parent
                 radius: sheet.radius
-                color: window.color
+                color: window.artworkBackdropShown ? "transparent" : window.color
             }
 
             TopBar {
@@ -397,7 +408,7 @@ ApplicationWindow {
                 width: Appearance.sizes.sideSheetWidth
                 height: parent.height
                 radius: Appearance.rounding.large
-                color: Appearance.colors.layer1
+                color: window.artworkBackdropShown ? Qt.alpha(Appearance.colors.layer1, 0.78) : Appearance.colors.layer1
 
                 LyricsPanel {
                     objectName: "mainLyricsPanel"
@@ -792,7 +803,7 @@ ApplicationWindow {
             objectName: "swiftifyTrayIcon"
             visible: true
             icon.source: "qrc:/qt/qml/Swiftify/resources/swiftify-icon.png"
-            tooltip: Player.hasSong ? Player.currentSong.name + " — " + Player.currentSong.artists : "Swiftify"
+            tooltip: Player.hasSong ? Player.currentSong.name + " - " + Player.currentSong.artists : "Swiftify"
             onActivated: (reason) => {
                 if (reason === Platform.SystemTrayIcon.Trigger || reason === Platform.SystemTrayIcon.DoubleClick) {
                     window.reveal()

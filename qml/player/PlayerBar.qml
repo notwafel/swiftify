@@ -67,7 +67,8 @@ Item {
             onWheel: (wheel) => wheel.accepted = true
         }
         radius: 20
-        color: root.scheme.surfaceContainerHigh
+        color: Settings.artworkBackground && Player.hasSong
+               ? Qt.alpha(root.scheme.surfaceContainerHigh, 0.82) : root.scheme.surfaceContainerHigh
         border.width: 1
         border.color: Qt.rgba(root.scheme.outlineVariant.r, root.scheme.outlineVariant.g, root.scheme.outlineVariant.b, 0.4)
     }

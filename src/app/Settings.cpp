@@ -157,6 +157,15 @@ void Settings::load()
         const double raw = stored<double>(m_store, "backdropReactivity", m_backdropReactivity);
         m_backdropReactivity = std::clamp(raw, 0.0, 3.0);
     }
+    m_artworkBackground = stored<bool>(m_store, "artworkBackground", m_artworkBackground);
+    {
+        const double raw = stored<double>(m_store, "artworkBackgroundBlur", m_artworkBackgroundBlur);
+        m_artworkBackgroundBlur = std::clamp(raw, 0.0, 80.0);
+    }
+    {
+        const double raw = stored<double>(m_store, "artworkBackgroundBrightness", m_artworkBackgroundBrightness);
+        m_artworkBackgroundBrightness = std::clamp(raw, 0.15, 1.0);
+    }
     m_debuggingEnabled = stored<bool>(m_store, "debuggingEnabled", m_debuggingEnabled);
     m_loggingEnabled = stored<bool>(m_store, "loggingEnabled", m_loggingEnabled);
     m_pinnedPlaylistsExpanded = stored<bool>(m_store, "pinnedPlaylistsExpanded", m_pinnedPlaylistsExpanded);
@@ -396,6 +405,38 @@ void Settings::setBackdropReactivity(double raw)
     m_backdropReactivity = value;
     m_store.setValue(QStringLiteral("backdropReactivity"), value);
     emit backdropReactivityChanged();
+}
+
+void Settings::setArtworkBackground(bool value)
+{
+    if (m_artworkBackground == value) {
+        return;
+    }
+    m_artworkBackground = value;
+    m_store.setValue(QStringLiteral("artworkBackground"), value);
+    emit artworkBackgroundChanged();
+}
+
+void Settings::setArtworkBackgroundBlur(double raw)
+{
+    const double value = std::clamp(raw, 0.0, 80.0);
+    if (m_artworkBackgroundBlur == value) {
+        return;
+    }
+    m_artworkBackgroundBlur = value;
+    m_store.setValue(QStringLiteral("artworkBackgroundBlur"), value);
+    emit artworkBackgroundBlurChanged();
+}
+
+void Settings::setArtworkBackgroundBrightness(double raw)
+{
+    const double value = std::clamp(raw, 0.15, 1.0);
+    if (m_artworkBackgroundBrightness == value) {
+        return;
+    }
+    m_artworkBackgroundBrightness = value;
+    m_store.setValue(QStringLiteral("artworkBackgroundBrightness"), value);
+    emit artworkBackgroundBrightnessChanged();
 }
 
 void Settings::setDebuggingEnabled(bool value)

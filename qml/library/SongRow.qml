@@ -206,7 +206,7 @@ T.AbstractButton {
                     text: root.song.name
                     elide: Text.ElideRight
                     font.pixelSize: Appearance.fontSize.small
-                    font.weight: root.isCurrent ? Font.DemiBold : Font.Normal
+                    font.weight: root.isCurrent ? Font.Bold : Font.Medium
                     color: root.isCurrent ? Appearance.colors.primary : Appearance.colors.onSurface
                 }
 
@@ -231,7 +231,7 @@ T.AbstractButton {
 
             StyledText {
                 width: parent.width
-                text: Format.joined([root.song.artists, root.song.albumName], " — ")
+                text: Format.joined([root.song.artists, root.song.albumName], " - ")
                 elide: Text.ElideRight
                 font.pixelSize: Appearance.fontSize.smaller
                 color: Appearance.colors.onSurfaceVariant

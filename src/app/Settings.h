@@ -58,6 +58,10 @@ class Settings : public QObject {
     Q_PROPERTY(bool livingBackdrop READ livingBackdrop WRITE setLivingBackdrop NOTIFY livingBackdropChanged FINAL)
     Q_PROPERTY(double backdropBlur READ backdropBlur WRITE setBackdropBlur NOTIFY backdropBlurChanged FINAL)
     Q_PROPERTY(double backdropReactivity READ backdropReactivity WRITE setBackdropReactivity NOTIFY backdropReactivityChanged FINAL)
+    /// the playing cover as the window's background, blurred
+    Q_PROPERTY(bool artworkBackground READ artworkBackground WRITE setArtworkBackground NOTIFY artworkBackgroundChanged FINAL)
+    Q_PROPERTY(double artworkBackgroundBlur READ artworkBackgroundBlur WRITE setArtworkBackgroundBlur NOTIFY artworkBackgroundBlurChanged FINAL)
+    Q_PROPERTY(double artworkBackgroundBrightness READ artworkBackgroundBrightness WRITE setArtworkBackgroundBrightness NOTIFY artworkBackgroundBrightnessChanged FINAL)
     Q_PROPERTY(bool debuggingEnabled READ debuggingEnabled WRITE setDebuggingEnabled NOTIFY debuggingEnabledChanged FINAL)
     Q_PROPERTY(bool pinnedPlaylistsExpanded READ pinnedPlaylistsExpanded WRITE setPinnedPlaylistsExpanded NOTIFY pinnedPlaylistsExpandedChanged FINAL)
     Q_PROPERTY(bool allPlaylistsExpanded READ allPlaylistsExpanded WRITE setAllPlaylistsExpanded NOTIFY allPlaylistsExpandedChanged FINAL)
@@ -157,6 +161,12 @@ public:
     void setBackdropBlur(double value);
     double backdropReactivity() const { return m_backdropReactivity; }
     void setBackdropReactivity(double value);
+    bool artworkBackground() const { return m_artworkBackground; }
+    void setArtworkBackground(bool value);
+    double artworkBackgroundBlur() const { return m_artworkBackgroundBlur; }
+    void setArtworkBackgroundBlur(double value);
+    double artworkBackgroundBrightness() const { return m_artworkBackgroundBrightness; }
+    void setArtworkBackgroundBrightness(double value);
     /// adds a seconds field to the sleep timer
     bool debuggingEnabled() const { return m_debuggingEnabled; }
     void setDebuggingEnabled(bool value);
@@ -241,6 +251,9 @@ signals:
     void livingBackdropChanged();
     void backdropBlurChanged();
     void backdropReactivityChanged();
+    void artworkBackgroundChanged();
+    void artworkBackgroundBlurChanged();
+    void artworkBackgroundBrightnessChanged();
     void debuggingEnabledChanged();
     void pinnedPlaylistsExpandedChanged();
     void allPlaylistsExpandedChanged();
@@ -288,6 +301,9 @@ private:
     bool m_livingBackdrop = true;
     double m_backdropBlur = 16.0;
     double m_backdropReactivity = 0.3;
+    bool m_artworkBackground = false;
+    double m_artworkBackgroundBlur = 40.0;
+    double m_artworkBackgroundBrightness = 0.55;
     bool m_debuggingEnabled = false;
     bool m_pinnedPlaylistsExpanded = false;
     bool m_allPlaylistsExpanded = false;
