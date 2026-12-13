@@ -222,12 +222,22 @@ QByteArray &KeychainCredentialStore::fileKey()
         key = QByteArray::fromBase64(keyFile.readAll().trimmed());
     }
     if (key.size() != 32) {
+        // a key that cannot be written would be made afresh on every launch,
+        // leaving every login unopenable, so the file must take it
         key = randomBytes(32);
         QDir().mkpath(QFileInfo(keyFile).absolutePath());
-        if (keyFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-            keyFile.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
-            keyFile.write(key.toBase64());
-            keyFile.close();
+        if (!keyFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            qCWarning(lcCredentials) << "the login key cannot be written:" << keyFile.errorString();
+            return m_key;
+        }
+        keyFile.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+        keyFile.write(key.toBase64());
+        keyFile.close();
+        QFile written(keyPath());
+        if (!written.open(QIODevice::ReadOnly)
+            || QByteArray::fromBase64(written.readAll().trimmed()).size() != 32) {
+            qCWarning(lcCredentials) << "the login key did not read back; the login cannot be kept";
+            return m_key;
         }
     }
     m_key = key;
@@ -263,9 +273,16 @@ QCoro::Task<std::optional<StoredCredentials>> KeychainCredentialStore::load(Acco
     if (stored.isEmpty()) {
         co_return std::nullopt;
     }
-    const std::optional<QByteArray> plain = unseal(stored.toUtf8(), fileKey());
+    const std::optional<QByteArray> plain = unseal(QByteArray::fromBase64(stored.toLatin1()), fileKey());
     if (!plain) {
-        throw storeError(QStringLiteral("load"), QStringLiteral("it cannot be unsealed."));
+        // a file this build cannot open, from one that sealed it another
+        // way or with a key that was lost: kept beside it for a look, and
+        // the login starts over rather than failing on every launch
+        const QString aside = credentialsPath() + QStringLiteral(".unreadable");
+        QFile::remove(aside);
+        QFile::rename(credentialsPath(), aside);
+        qCWarning(lcCredentials) << "the saved login cannot be unsealed; kept as" << aside;
+        co_return std::nullopt;
     }
     const auto credentials = StoredCredentials::fromJson(*plain);
     if (!credentials) {
@@ -298,7 +315,7 @@ QCoro::Task<> KeychainCredentialStore::save(Account account, StoredCredentials c
         throw storeError(QStringLiteral("save"), QStringLiteral("it could not be sealed."));
     }
     QSettings settings(credentialsPath(), QSettings::IniFormat);
-    settings.setValue(accountName(account), QString::fromUtf8(sealed));
+    settings.setValue(accountName(account), QString::fromLatin1(sealed.toBase64()));
     settings.sync();
     if (settings.status() != QSettings::NoError) {
         throw storeError(QStringLiteral("save"), QStringLiteral("the login file could not be written."));
