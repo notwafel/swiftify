@@ -545,14 +545,6 @@ Item {
                         : qsTr("window buttons are for desktops that draw none of their own, Hyprland closes and moves windows itself")
                 }
             }
-        }
-
-        // appearance grew the longest, so it scrolls on its own: one page's
-        // length cannot stretch the column the others share
-        Column {
-            width: pages.width
-            spacing: 24
-            visible: root.page === 5
 
             ContentSection {
                 title: qsTr("Motion")
@@ -656,7 +648,7 @@ Item {
         // the logins: who is signed in, the library's and playback's state,
         // connecting them again, and logging out
         Page {
-            visible: root.page === 6
+            visible: root.page === 5
 
             ContentSection {
                 title: qsTr("Account")
@@ -929,7 +921,7 @@ Item {
         }
 
         Page {
-            visible: root.page === 7
+            visible: root.page === 6
 
             ContentSection {
                 title: qsTr("Debugging")
