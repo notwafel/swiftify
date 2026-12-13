@@ -170,6 +170,12 @@ void Settings::load()
     m_loggingEnabled = stored<bool>(m_store, "loggingEnabled", m_loggingEnabled);
     m_pinnedPlaylistsExpanded = stored<bool>(m_store, "pinnedPlaylistsExpanded", m_pinnedPlaylistsExpanded);
     m_allPlaylistsExpanded = stored<bool>(m_store, "allPlaylistsExpanded", m_allPlaylistsExpanded);
+    m_sidebarLocalFiles = stored<bool>(m_store, "sidebarLocalFiles", m_sidebarLocalFiles);
+    m_sidebarAllPlaylists = stored<bool>(m_store, "sidebarAllPlaylists", m_sidebarAllPlaylists);
+    {
+        const double raw = stored<double>(m_store, "playerBarOpacity", m_playerBarOpacity);
+        m_playerBarOpacity = std::clamp(raw, 0.2, 1.0);
+    }
     {
         const QString raw = stored<QString>(m_store, "immersivePlayerPanel", m_immersivePlayerPanel);
         m_immersivePlayerPanel = oneOf(raw, {QStringLiteral("artwork"), QStringLiteral("lyrics"), QStringLiteral("queue"), QStringLiteral("sleep"), QStringLiteral("audio")}, QStringLiteral("lyrics"));
@@ -520,6 +526,37 @@ void Settings::setMaterialGlass(bool value)
     m_materialGlass = value;
     m_store.setValue(QStringLiteral("materialGlass"), value);
     emit materialGlassChanged();
+}
+
+void Settings::setSidebarLocalFiles(bool value)
+{
+    if (m_sidebarLocalFiles == value) {
+        return;
+    }
+    m_sidebarLocalFiles = value;
+    m_store.setValue(QStringLiteral("sidebarLocalFiles"), value);
+    emit sidebarLocalFilesChanged();
+}
+
+void Settings::setSidebarAllPlaylists(bool value)
+{
+    if (m_sidebarAllPlaylists == value) {
+        return;
+    }
+    m_sidebarAllPlaylists = value;
+    m_store.setValue(QStringLiteral("sidebarAllPlaylists"), value);
+    emit sidebarAllPlaylistsChanged();
+}
+
+void Settings::setPlayerBarOpacity(double raw)
+{
+    const double value = std::clamp(raw, 0.2, 1.0);
+    if (m_playerBarOpacity == value) {
+        return;
+    }
+    m_playerBarOpacity = value;
+    m_store.setValue(QStringLiteral("playerBarOpacity"), value);
+    emit playerBarOpacityChanged();
 }
 
 void Settings::setNoShapes(bool value)

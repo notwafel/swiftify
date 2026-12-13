@@ -68,7 +68,7 @@ Item {
         }
         radius: 20
         color: Settings.artworkBackground && Settings.materialGlass && Player.hasSong
-               ? Qt.alpha(root.scheme.surfaceContainerHigh, 0.62) : root.scheme.surfaceContainerHigh
+               ? Qt.alpha(root.scheme.surfaceContainerHigh, Settings.playerBarOpacity) : root.scheme.surfaceContainerHigh
         border.width: 1
         border.color: Qt.rgba(root.scheme.outlineVariant.r, root.scheme.outlineVariant.g, root.scheme.outlineVariant.b, 0.4)
     }

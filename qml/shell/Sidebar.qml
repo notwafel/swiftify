@@ -41,7 +41,7 @@ Item {
         anchors.bottomMargin: settingsButton.height + 16
         clip: true
         spacing: 2
-        model: Settings.allPlaylistsExpanded ? Library.playlists : null
+        model: Settings.sidebarAllPlaylists && Settings.allPlaylistsExpanded ? Library.playlists : null
         ScrollBar.vertical: StyledScrollBar {}
 
         OverscrollStretch { target: list }
@@ -85,6 +85,8 @@ Item {
             }
             NavigationItem {
                 width: parent.width
+                visible: Settings.sidebarLocalFiles
+                height: visible ? implicitHeight : 0
                 text: qsTr("Local Files")
                 iconShape: "clamShell"
                 symbol: "folder_open"
@@ -119,6 +121,8 @@ Item {
 
             NavigationItem {
                 width: parent.width
+                visible: Settings.sidebarAllPlaylists
+                height: visible ? implicitHeight : 0
                 text: qsTr("Pinned Playlists")
                 iconShape: "flower"
                 symbol: "push_pin"
@@ -142,7 +146,7 @@ Item {
             // and back opening, and a rebound shutting
             Item {
                 width: parent.width
-                height: Settings.pinnedPlaylistsExpanded ? pinned.implicitHeight : 0
+                height: Settings.pinnedPlaylistsExpanded && Settings.sidebarAllPlaylists ? pinned.implicitHeight : 0
                 visible: height > 0.5
                 clip: true
 
@@ -182,6 +186,8 @@ Item {
 
             NavigationItem {
                 width: parent.width
+                visible: Settings.sidebarAllPlaylists
+                height: visible ? implicitHeight : 0
                 text: qsTr("All Playlists")
                 iconShape: "bun"
                 symbol: "grid_view"

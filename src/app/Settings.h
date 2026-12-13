@@ -65,6 +65,11 @@ class Settings : public QObject {
     Q_PROPERTY(bool debuggingEnabled READ debuggingEnabled WRITE setDebuggingEnabled NOTIFY debuggingEnabledChanged FINAL)
     Q_PROPERTY(bool pinnedPlaylistsExpanded READ pinnedPlaylistsExpanded WRITE setPinnedPlaylistsExpanded NOTIFY pinnedPlaylistsExpandedChanged FINAL)
     Q_PROPERTY(bool allPlaylistsExpanded READ allPlaylistsExpanded WRITE setAllPlaylistsExpanded NOTIFY allPlaylistsExpandedChanged FINAL)
+    /// the drawer shows Local Files, and lists every playlist under Playlists
+    Q_PROPERTY(bool sidebarLocalFiles READ sidebarLocalFiles WRITE setSidebarLocalFiles NOTIFY sidebarLocalFilesChanged FINAL)
+    Q_PROPERTY(bool sidebarAllPlaylists READ sidebarAllPlaylists WRITE setSidebarAllPlaylists NOTIFY sidebarAllPlaylistsChanged FINAL)
+    /// how solid the player bar is over the cover behind it, 0 to 1
+    Q_PROPERTY(double playerBarOpacity READ playerBarOpacity WRITE setPlayerBarOpacity NOTIFY playerBarOpacityChanged FINAL)
     Q_PROPERTY(QString immersivePlayerPanel READ immersivePlayerPanel WRITE setImmersivePlayerPanel NOTIFY immersivePlayerPanelChanged FINAL)
     Q_PROPERTY(QString sleepTimerFade READ sleepTimerFade WRITE setSleepTimerFade NOTIFY sleepTimerFadeChanged FINAL)
     Q_PROPERTY(bool reduceMotion READ reduceMotion WRITE setReduceMotion NOTIFY reduceMotionChanged FINAL)
@@ -176,6 +181,12 @@ public:
     bool pinnedPlaylistsExpanded() const { return m_pinnedPlaylistsExpanded; }
     void setPinnedPlaylistsExpanded(bool value);
     bool allPlaylistsExpanded() const { return m_allPlaylistsExpanded; }
+    bool sidebarLocalFiles() const { return m_sidebarLocalFiles; }
+    void setSidebarLocalFiles(bool value);
+    bool sidebarAllPlaylists() const { return m_sidebarAllPlaylists; }
+    void setSidebarAllPlaylists(bool value);
+    double playerBarOpacity() const { return m_playerBarOpacity; }
+    void setPlayerBarOpacity(double value);
     void setAllPlaylistsExpanded(bool value);
     QString immersivePlayerPanel() const { return m_immersivePlayerPanel; }
     void setImmersivePlayerPanel(const QString &value);
@@ -262,6 +273,9 @@ signals:
     void debuggingEnabledChanged();
     void pinnedPlaylistsExpandedChanged();
     void allPlaylistsExpandedChanged();
+    void sidebarLocalFilesChanged();
+    void sidebarAllPlaylistsChanged();
+    void playerBarOpacityChanged();
     void immersivePlayerPanelChanged();
     void sleepTimerFadeChanged();
     void reduceMotionChanged();
@@ -313,6 +327,9 @@ private:
     bool m_debuggingEnabled = false;
     bool m_pinnedPlaylistsExpanded = false;
     bool m_allPlaylistsExpanded = false;
+    bool m_sidebarLocalFiles = true;
+    bool m_sidebarAllPlaylists = false;
+    double m_playerBarOpacity = 0.72;
     QString m_immersivePlayerPanel = QStringLiteral("lyrics");
     QString m_sleepTimerFade = QStringLiteral("finalSeconds");
     bool m_reduceMotion = false;

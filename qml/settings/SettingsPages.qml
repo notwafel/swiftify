@@ -204,6 +204,16 @@ Item {
                     valueText: Math.round(Settings.artworkBackgroundBrightness * 100) + "%"
                     onMoved: (value) => Settings.artworkBackgroundBrightness = value
                 }
+                ConfigSlider {
+                    text: qsTr("Player bar")
+                    visible: Settings.artworkBackground
+                    from: 0.2
+                    to: 1
+                    stepSize: 0.02
+                    value: Settings.playerBarOpacity
+                    valueText: Math.round(Settings.playerBarOpacity * 100) + "%"
+                    onMoved: (value) => Settings.playerBarOpacity = value
+                }
                 ConfigSwitch {
                     text: qsTr("Live background")
                     checked: Settings.livingBackdrop
@@ -590,6 +600,27 @@ Item {
                 }
                 NoteText {
                     text: qsTr("pages, side sheets and windows let the background through, blurred; off is flat material")
+                }
+            }
+
+            ContentSection {
+                title: qsTr("Sidebar")
+                symbol: "view_sidebar"
+
+                ConfigSwitch {
+                    text: qsTr("Show Local Files")
+                    checked: Settings.sidebarLocalFiles
+                    onToggledTo: (checked) => Settings.sidebarLocalFiles = checked
+                }
+                ConfigSwitch {
+                    text: qsTr("Show playlists in the sidebar")
+                    checked: Settings.sidebarAllPlaylists
+                    onToggledTo: (checked) => Settings.sidebarAllPlaylists = checked
+                }
+                NoteText {
+                    text: Settings.sidebarAllPlaylists
+                        ? qsTr("every playlist sits in the drawer, under the pinned ones")
+                        : qsTr("the drawer keeps its destinations; every playlist is still under All Playlists")
                 }
             }
         }
